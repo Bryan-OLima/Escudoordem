@@ -1,0 +1,225 @@
+/* ==========================================================================
+   dashboard.css
+   Estilos dedicados ao Dashboard do Mestre. Usa exclusivamente tokens.css.
+   ========================================================================== */
+
+.dashboard-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.dashboard-header-link:focus-visible {
+  outline: 2px solid var(--color-crimson);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+.dashboard-profile-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (min-width: 48rem) {
+  .dashboard-profile-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.dashboard-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3-5);
+  min-width: 0;
+}
+
+.dashboard-avatar {
+  width: var(--space-14);
+  height: var(--space-14);
+  border-radius: var(--radius);
+  border: 2px solid var(--color-ink-900);
+  box-shadow: var(--shadow-hard);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.dashboard-avatar-fallback {
+  width: var(--space-14);
+  height: var(--space-14);
+  border-radius: var(--radius);
+  border: 2px solid var(--color-ink-900);
+  box-shadow: var(--shadow-hard);
+  background-color: var(--color-crimson);
+  color: var(--color-paper-50);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  flex-shrink: 0;
+}
+
+.dashboard-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--fs-10);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-crimson);
+}
+
+.dashboard-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-0-5);
+  font-size: var(--fs-xs);
+  color: var(--color-ink-700);
+}
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---- Faixa de metricas da mesa (tabular) ---- */
+.dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--color-ink-900);
+}
+
+@media (min-width: 48rem) {
+  .dashboard-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.dashboard-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-paper-300);
+}
+
+.dashboard-metric:nth-child(odd) {
+  padding-left: 0;
+  border-left: none;
+}
+
+@media (min-width: 48rem) {
+  .dashboard-metric:nth-child(odd) {
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--color-paper-300);
+  }
+
+  .dashboard-metric:first-child {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+.dashboard-metric-label {
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semibold);
+  color: var(--color-ink-700);
+}
+
+.dashboard-metric-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-2xl);
+  font-weight: var(--fw-extrabold);
+  color: var(--color-ink-950);
+}
+
+.dashboard-metric-hint {
+  font-size: var(--fs-10);
+  color: var(--color-ink-600);
+}
+
+/* ---- Listas editoriais e previas ---- */
+.dashboard-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2-5) 0;
+  border-bottom: 1px solid var(--color-paper-300);
+}
+
+.dashboard-list-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.dashboard-list-row:first-child {
+  padding-top: 0;
+}
+
+.dashboard-stat-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-11);
+  color: var(--color-ink-800);
+  white-space: nowrap;
+}
+
+.dashboard-notes-preview {
+  background-color: var(--color-paper-50);
+  border: 1.5px solid var(--color-ink-800);
+  padding: var(--space-3);
+  font-size: var(--fs-xs);
+  line-height: var(--leading-relaxed);
+  color: var(--color-ink-900);
+  white-space: pre-wrap;
+  max-height: 11rem;
+  overflow-y: auto;
+}
+
+.dashboard-empty {
+  padding: var(--space-4) 0;
+  font-size: var(--fs-xs);
+  line-height: var(--leading-relaxed);
+  color: var(--color-ink-700);
+}
+
+.dashboard-roadmap-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  padding: var(--space-2-5) 0;
+  border-bottom: 1px solid var(--color-paper-300);
+}
+
+.dashboard-roadmap-row:first-child {
+  padding-top: 0;
+}
+
+.dashboard-roadmap-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}

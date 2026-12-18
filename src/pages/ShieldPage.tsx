@@ -17,6 +17,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { DiceDrawer } from '../components/DiceDrawer';
 import { PinnedDrawer } from '../components/PinnedDrawer';
@@ -430,6 +431,7 @@ export function ShieldPage() {
               </div>
 
               <div className="header-actions-mobile">
+                {/* Link de Sync mantido comentado para uso futuro
                 <button
                   type="button"
                   onClick={() => setSyncModalOpen(true)}
@@ -438,6 +440,7 @@ export function ShieldPage() {
                 >
                   <Cloud className="icon-md text-yellow-300" />
                 </button>
+                */}
                 <button
                   type="button"
                   onClick={() => setOpenDrawer('dice')}
@@ -446,6 +449,25 @@ export function ShieldPage() {
                   <Dices className="icon-md" />
                   <span>Dados</span>
                 </button>
+                <Link
+                  to="/dashboard"
+                  className="header-user-link"
+                  title="Abrir Dashboard do Mestre"
+                  aria-label="Abrir Dashboard do Mestre"
+                >
+                  {user?.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName ? `Foto de ${user.displayName}` : 'Foto do usuário'}
+                      className="header-user-avatar"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="header-user-avatar-fallback" aria-hidden="true">
+                      {(user?.displayName || user?.email || 'M').charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </Link>
                 <button
                   type="button"
                   onClick={() => void logout()}
@@ -505,6 +527,7 @@ export function ShieldPage() {
                 <Pin className="icon-md text-yellow-300" />
                 <span>Fixados ({pinnedIds.length})</span>
               </button>
+              {/* Link de Sync mantido comentado para uso futuro
               <button
                 type="button"
                 onClick={() => setSyncModalOpen(true)}
@@ -514,16 +537,27 @@ export function ShieldPage() {
                 <Cloud className="icon-md text-yellow-300" />
                 <span>Sync</span>
               </button>
+              */}
               <div className="header-user-bar">
-                {user?.photoURL && (
-                  <img
-                    src={user.photoURL}
-                    alt={user.displayName ? `Foto de ${user.displayName}` : 'Foto do usuário'}
-                    className="header-user-avatar"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
-                <span className="header-user-name">{user?.displayName || user?.email || 'Mestre'}</span>
+                <Link
+                  to="/dashboard"
+                  className="header-user-link"
+                  title="Abrir Dashboard do Mestre"
+                >
+                  {user?.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName ? `Foto de ${user.displayName}` : 'Foto do usuário'}
+                      className="header-user-avatar"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="header-user-avatar-fallback" aria-hidden="true">
+                      {(user?.displayName || user?.email || 'M').charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="header-user-name">{user?.displayName || user?.email || 'Mestre'}</span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => void logout()}
@@ -878,68 +912,67 @@ export function ShieldPage() {
               </div>
             </div>
 
-            {/* Second Row: Sanidade Teaser + Anotações da Sessão */}
-            <div className="grid-3-lg">
-              <div className="shield-panel panel col-lg-2">
-                <div className="shield-heading flex items-end justify-between pb-1 mb-3">
-                  <h2 className="title-lg">Sanidade &amp; Loucura (Escudo 2)</h2>
-                  <button type="button" onClick={() => switchTab('sanidade')} className="goto-btn">
-                    Abrir tabelas 1d20 / 1d10 / 1d6 →
-                  </button>
+            {/* Second Row: Sanidade & Loucura (linha inteira tambem no desktop) */}
+            <div className="shield-panel panel">
+              <div className="shield-heading flex items-end justify-between pb-1 mb-3">
+                <h2 className="title-lg">Sanidade &amp; Loucura (Escudo 2)</h2>
+                <button type="button" onClick={() => switchTab('sanidade')} className="goto-btn">
+                  Abrir tabelas 1d20 / 1d10 / 1d6 →
+                </button>
+              </div>
+              <div className="grid-3-sm text-xs">
+                <div className="shield-card card-md">
+                  <p className="font-bold text-crimson">Perturbado (&lt;50% SAN)</p>
+                  <p className="mt-1 text-11 text-ink-800">
+                    1ª vez na cena: recebe um efeito de insanidade (Tabela 5.1 — 1d20) sem penalidade
+                    mecânica direta.
+                  </p>
                 </div>
-                <div className="grid-3-sm text-xs">
-                  <div className="shield-card card-md">
-                    <p className="font-bold text-crimson">Perturbado (&lt;50% SAN)</p>
-                    <p className="mt-1 text-11 text-ink-800">
-                      1ª vez na cena: recebe um efeito de insanidade (Tabela 5.1 — 1d20) sem penalidade
-                      mecânica direta.
-                    </p>
-                  </div>
-                  <div className="shield-card card-md">
-                    <p className="font-bold text-ink-950">Inspiração Resoluta</p>
-                    <p className="mt-1 text-11 text-ink-800">
-                      Quando um personagem morre, o jogador rola <strong>1d10</strong> por rodada para
-                      conceder bônus a outro agente.
-                    </p>
-                  </div>
-                  <div className="shield-card card-md">
-                    <p className="font-bold text-ink-950">Loucura Não Letal</p>
-                    <p className="mt-1 text-11 text-ink-800">
-                      Agente insano continua jogando por um tempo com um efeito severo e irreversível (
-                      <strong>1d6</strong>).
-                    </p>
-                  </div>
+                <div className="shield-card card-md">
+                  <p className="font-bold text-ink-950">Inspiração Resoluta</p>
+                  <p className="mt-1 text-11 text-ink-800">
+                    Quando um personagem morre, o jogador rola <strong>1d10</strong> por rodada para
+                    conceder bônus a outro agente.
+                  </p>
+                </div>
+                <div className="shield-card card-md">
+                  <p className="font-bold text-ink-950">Loucura Não Letal</p>
+                  <p className="mt-1 text-11 text-ink-800">
+                    Agente insano continua jogando por um tempo com um efeito severo e irreversível (
+                    <strong>1d6</strong>).
+                  </p>
                 </div>
               </div>
+            </div>
 
-              <div className="shield-panel panel flex flex-col">
-                <div className="divider-bottom flex items-center justify-between pb-1 mb-2">
-                  <h2 className="title-hand">Anotações do Mestre</h2>
-                  <span
-                    className={`font-mono text-10 font-bold text-emerald-700 transition ${
-                      notesSavedVisible ? '' : 'opacity-0'
-                    }`}
-                  >
-                    Salvo
-                  </span>
-                </div>
-                <textarea
-                  rows={4}
-                  value={gmNotes}
-                  onChange={(e) => handleNotesChange(e.target.value)}
-                  placeholder="Anote nomes de NPCs, pistas, DTs improvisadas..."
-                  className="notes-input"
-                />
-                <div className="mt-1-5 flex items-center justify-between text-10 text-ink-600">
-                  <span>Salvo automaticamente no navegador</span>
-                  <button
-                    type="button"
-                    onClick={() => handleNotesChange('')}
-                    className="hover-crimson font-bold"
-                  >
-                    Limpar
-                  </button>
-                </div>
+            {/* Third Row: Anotacoes do Mestre (linha inteira abaixo) */}
+            <div className="shield-panel panel flex flex-col">
+              <div className="divider-bottom flex items-center justify-between pb-1 mb-2">
+                <h2 className="title-hand">Anotações do Mestre</h2>
+                <span
+                  className={`font-mono text-10 font-bold text-emerald-700 transition ${
+                    notesSavedVisible ? '' : 'opacity-0'
+                  }`}
+                >
+                  Salvo
+                </span>
+              </div>
+              <textarea
+                rows={5}
+                value={gmNotes}
+                onChange={(e) => handleNotesChange(e.target.value)}
+                placeholder="Anote nomes de NPCs, pistas, DTs improvisadas..."
+                className="notes-input"
+              />
+              <div className="mt-1-5 flex items-center justify-between text-10 text-ink-600">
+                <span>Salvo automaticamente no navegador</span>
+                <button
+                  type="button"
+                  onClick={() => handleNotesChange('')}
+                  className="hover-crimson font-bold"
+                >
+                  Limpar
+                </button>
               </div>
             </div>
           </section>
