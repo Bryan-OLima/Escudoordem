@@ -1,0 +1,474 @@
+/* ==========================================================================
+   utilities.css
+   Ajudantes pequenos de layout e tipografia. Usam tokens. `.hidden` fica por ultimo para sempre vencer.
+   ========================================================================== */
+
+.absolute {
+  position: absolute;
+}
+
+.col-span-full {
+  grid-column: 1 / -1;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-1 {
+  flex: 1 1 0%;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.font-bold {
+  font-weight: var(--fw-bold);
+}
+
+.font-extrabold {
+  font-weight: var(--fw-extrabold);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-semibold {
+  font-weight: var(--fw-semibold);
+}
+
+.gap-1 {
+  gap: var(--space-1);
+}
+
+.gap-1-5 {
+  gap: var(--space-1-5);
+}
+
+.gap-2 {
+  gap: var(--space-2);
+}
+
+.gap-2-5 {
+  gap: var(--space-2-5);
+}
+
+.gap-3 {
+  gap: var(--space-3);
+}
+
+.grid {
+  display: grid;
+}
+
+.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.inline-block {
+  display: inline-block;
+}
+
+.inline-flex {
+  display: inline-flex;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.items-end {
+  align-items: flex-end;
+}
+
+.items-start {
+  align-items: flex-start;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.left-3 {
+  left: var(--space-3);
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.opacity-0 {
+  opacity: 0;
+}
+
+.opacity-80 {
+  opacity: .8;
+}
+
+.overflow-x-auto {
+  overflow-x: auto;
+}
+
+.overflow-y-auto {
+  overflow-y: auto;
+}
+
+.p-1 {
+  padding: var(--space-1);
+}
+
+.p-1-5 {
+  padding: var(--space-1-5);
+}
+
+.p-6 {
+  padding: var(--space-6);
+}
+
+.pointer-events-none {
+  pointer-events: none;
+}
+
+.right-2-5 {
+  right: var(--space-2-5);
+}
+
+.shrink-0 {
+  flex-shrink: 0;
+}
+
+.space-y-1-5 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: var(--space-1-5);
+  margin-bottom: 0;
+}
+
+.space-y-2 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: var(--space-2);
+  margin-bottom: 0;
+}
+
+.space-y-2-5 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: var(--space-2-5);
+  margin-bottom: 0;
+}
+
+.space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: var(--space-4);
+  margin-bottom: 0;
+}
+
+.space-y-5 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: var(--space-5);
+  margin-bottom: 0;
+}
+
+.text-10 {
+  font-size: var(--fs-10);
+}
+
+.text-11 {
+  font-size: var(--fs-11);
+}
+
+.text-4xl {
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-4xl);
+}
+
+.text-8 {
+  font-size: var(--fs-8);
+}
+
+.text-9 {
+  font-size: var(--fs-9);
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-sm {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.text-xs {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.top-half {
+  top: 50%;
+}
+
+.transition {
+  transition-property: var(--transition-colors);
+  transition-timing-function: var(--ease);
+  transition-duration: var(--duration-fast);
+}
+
+.translate-y-center {
+  transform: translateY(-50%);
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.w-11 {
+  width: var(--space-11);
+}
+
+.w-14 {
+  width: var(--space-14);
+}
+
+.w-9 {
+  width: var(--space-9);
+}
+
+.w-full {
+  width: 100%;
+}
+
+.whitespace-nowrap {
+  white-space: nowrap;
+}
+
+.gap-x-2 {
+  column-gap: var(--space-2);
+}
+
+.gap-y-0-5 {
+  row-gap: var(--space-0-5);
+}
+
+.px-2 {
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.px-2-5 {
+  padding-left: var(--space-2-5);
+  padding-right: var(--space-2-5);
+}
+
+.px-3 {
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+}
+
+.py-1 {
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+
+.py-1-5 {
+  padding-top: var(--space-1-5);
+  padding-bottom: var(--space-1-5);
+}
+
+.py-2 {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.py-3 {
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+.py-4 {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+
+.py-5 {
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-5);
+}
+
+.py-8 {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+}
+
+.text-crimson {
+  color: var(--color-crimson);
+}
+
+.text-emerald-700 {
+  color: var(--color-emerald-700);
+}
+
+.text-emerald-800 {
+  color: var(--color-emerald-800);
+}
+
+.text-ink-600 {
+  color: var(--color-ink-600);
+}
+
+.text-ink-700 {
+  color: var(--color-ink-700);
+}
+
+.text-ink-800 {
+  color: var(--color-ink-800);
+}
+
+.text-ink-900 {
+  color: var(--color-ink-900);
+}
+
+.text-ink-950 {
+  color: var(--color-ink-950);
+}
+
+.text-purple-800 {
+  color: var(--color-purple-800);
+}
+
+.text-yellow-300 {
+  color: var(--color-yellow-300);
+}
+
+.text-zinc-400 {
+  color: var(--color-zinc-400);
+}
+
+.mb-1 {
+  margin-bottom: var(--space-1);
+}
+
+.mb-1-5 {
+  margin-bottom: var(--space-1-5);
+}
+
+.mb-2 {
+  margin-bottom: var(--space-2);
+}
+
+.mb-2-5 {
+  margin-bottom: var(--space-2-5);
+}
+
+.mb-3 {
+  margin-bottom: var(--space-3);
+}
+
+.mb-4 {
+  margin-bottom: var(--space-4);
+}
+
+.mb-6 {
+  margin-bottom: var(--space-6);
+}
+
+.ml-1 {
+  margin-left: var(--space-1);
+}
+
+.mt-0-5 {
+  margin-top: var(--space-0-5);
+}
+
+.mt-1 {
+  margin-top: var(--space-1);
+}
+
+.mt-1-5 {
+  margin-top: var(--space-1-5);
+}
+
+.mt-2 {
+  margin-top: var(--space-2);
+}
+
+.mt-2-5 {
+  margin-top: var(--space-2-5);
+}
+
+.mt-3 {
+  margin-top: var(--space-3);
+}
+
+.mt-4 {
+  margin-top: var(--space-4);
+}
+
+.pb-0-5 {
+  padding-bottom: var(--space-0-5);
+}
+
+.pb-1 {
+  padding-bottom: var(--space-1);
+}
+
+.pb-1-5 {
+  padding-bottom: var(--space-1-5);
+}
+
+.pb-16 {
+  padding-bottom: var(--space-16);
+}
+
+.pb-2 {
+  padding-bottom: var(--space-2);
+}
+
+.pb-2-5 {
+  padding-bottom: var(--space-2-5);
+}
+
+.pr-1 {
+  padding-right: var(--space-1);
+}
+
+.pt-3 {
+  padding-top: var(--space-3);
+}
+
+.leading-none {
+  line-height: var(--leading-none);
+}
+
+.leading-relaxed {
+  line-height: var(--leading-relaxed);
+}
+
+.leading-snug {
+  line-height: var(--leading-snug);
+}
+
+.hidden {
+  display: none !important;
+}

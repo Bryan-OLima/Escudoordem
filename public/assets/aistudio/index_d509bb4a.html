@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escudo do Mestre — Ordem Paranormal RPG v1.3</title>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/utilities.css" />
+</head>
+<body>
+
+  <!-- Top Dark Frame Header (looks like the frame around the 4-panel physical shield) -->
+  <header class="site-header">
+    <div class="container py-3">
+      <div class="header-bar">
+        <!-- Title -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2-5 min-w-0">
+            <div class="logo-mark">
+              <i data-lucide="shield" class="icon-lg"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h1 class="site-title">Escudo do Mestre</h1>
+                <span class="version-badge">v1.3</span>
+              </div>
+              <p class="truncate text-11 text-zinc-400">Ordem Paranormal RPG • Ações, Situações, Equipamentos, Condições & Sanidade</p>
+            </div>
+          </div>
+
+          <div class="header-actions-mobile">
+            <button id="openSyncModalBtnMobile" type="button" class="btn-zinc-flat inline-flex items-center gap-1 px-2 py-1-5 font-bold" title="Sync GitHub">
+              <i data-lucide="cloud" class="icon-md text-yellow-300"></i>
+            </button>
+            <button id="openDiceDrawerBtn" type="button" class="btn-paper-flat inline-flex items-center gap-1-5 px-2-5 py-1-5">
+              <i data-lucide="dices" class="icon-md"></i>
+              <span>Dados</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Search Bar -->
+        <div class="search-box">
+          <i data-lucide="search" class="icon-md pointer-events-none absolute left-3 top-half translate-y-center text-ink-700"></i>
+          <input
+            id="globalSearch"
+            type="text"
+            autocomplete="off"
+            placeholder="Pesquisar ações, condições, sanidade 1d20, DT, ajuda, armas... (Ctrl+K)"
+            class="search-input"
+          />
+          <div class="absolute right-2-5 top-half translate-y-center flex items-center gap-1-5">
+            <button id="clearSearchBtn" type="button" title="Limpar busca" class="icon-btn-muted hidden p-1">
+              <i data-lucide="x" class="icon-sm"></i>
+            </button>
+            <kbd class="kbd-hint">Ctrl+K</kbd>
+          </div>
+        </div>
+
+        <!-- Right Quick Actions -->
+        <div class="header-actions-desktop">
+          <button id="openDiceDrawerBtnDesktop" type="button" class="btn-paper inline-flex items-center gap-1-5 px-3 py-1-5 transition">
+            <i data-lucide="dices" class="icon-md text-crimson"></i>
+            <span>Rolador</span>
+          </button>
+          <button id="togglePinPanelBtn" type="button" class="btn-zinc inline-flex items-center gap-1-5 px-3 py-1-5 font-semibold transition">
+            <i data-lucide="pin" class="icon-md text-yellow-300"></i>
+            <span>Fixados (<span id="pinCount">0</span>)</span>
+          </button>
+          <button id="openSyncModalBtn" type="button" class="btn-zinc inline-flex items-center gap-1-5 px-3 py-1-5 font-semibold transition" title="Sincronizar mesa.json com GitHub">
+            <i data-lucide="cloud" class="icon-md text-yellow-300"></i>
+            <span>Sync</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (matching the physical panels) -->
+      <nav class="scrollbar-thin mt-3 flex items-center gap-1-5 overflow-x-auto pb-0-5" aria-label="Painéis do escudo">
+        <button data-tab="overview" class="tab-btn active">
+          <i data-lucide="columns-4" class="icon-sm"></i>
+          <span>Escudo (4 Painéis)</span>
+        </button>
+        <button data-tab="acoes" class="tab-btn">
+          <i data-lucide="swords" class="icon-sm"></i>
+          <span>Ações & Situações</span>
+        </button>
+        <button data-tab="equipamentos" class="tab-btn">
+          <i data-lucide="crosshair" class="icon-sm"></i>
+          <span>Equipamentos</span>
+        </button>
+        <button data-tab="condicoes" class="tab-btn">
+          <i data-lucide="activity" class="icon-sm"></i>
+          <span>Condições</span>
+        </button>
+        <button data-tab="sanidade" class="tab-btn">
+          <i data-lucide="brain" class="icon-sm"></i>
+          <span>Sanidade</span>
+        </button>
+        <button data-tab="pericias" class="tab-btn">
+          <i data-lucide="book-open" class="icon-sm"></i>
+          <span>Perícias & DT</span>
+        </button>
+        <button data-tab="rastreador" class="tab-btn">
+          <i data-lucide="users" class="icon-sm"></i>
+          <span>Rastreador</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container py-5 pb-16">
+
+    <!-- Global Search Results -->
+    <section id="searchResultsSection" class="hidden mb-6">
+      <div class="shield-panel panel-responsive">
+        <div class="divider-bottom flex flex-wrap items-center justify-between gap-2 pb-2-5 mb-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="search" class="icon-md text-crimson"></i>
+            <h2 class="title-sm">Resultados encontrados: <span id="searchCount" class="font-mono text-crimson">0</span></h2>
+          </div>
+          <div class="flex flex-wrap gap-1" id="searchCategoryFilters">
+            <button data-scat="all" class="scat-btn chip chip--11 is-active">Todas</button>
+            <button data-scat="Ação" class="scat-btn chip chip--11">Ações</button>
+            <button data-scat="Situação" class="scat-btn chip chip--11">Situações</button>
+            <button data-scat="Equipamento" class="scat-btn chip chip--11">Equip.</button>
+            <button data-scat="Condição" class="scat-btn chip chip--11">Condições</button>
+            <button data-scat="Sanidade" class="scat-btn chip chip--11">Sanidade</button>
+            <button data-scat="Perícia" class="scat-btn chip chip--11">Perícias</button>
+            <button data-scat="DT" class="scat-btn chip chip--11">DT</button>
+            <button data-scat="Interlúdio" class="scat-btn chip chip--11">Interlúdio</button>
+          </div>
+        </div>
+        <div id="searchResultsGrid" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1: VISÃO GERAL (4-PANEL PHYSICAL SHIELD LAYOUT) -->
+    <section id="tab-overview" class="tab-panel space-y-5">
+      <div class="shield-grid">
+
+        <!-- PAINEL 1: AÇÕES -->
+        <div class="shield-panel panel-compact flex flex-col">
+          <div class="shield-heading flex items-end justify-between pb-1 mb-3">
+            <h2 class="title-xl">Ações</h2>
+            <button data-goto="acoes" class="goto-btn">Ver tudo →</button>
+          </div>
+          <div class="space-y-2 text-11 leading-snug text-ink-900 flex-1">
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">No seu Turno</div>
+              <p><strong>1 Padrão</strong> + <strong>1 Movimento</strong> (ou 2 Mov.).</p>
+              <p class="mt-0-5"><strong>Livre:</strong> falar curto, largar item, jogar-se no chão, soltar alvo agarrado.</p>
+            </div>
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Padrão / Completa</div>
+              <p><strong>Padrão:</strong> Agredir, Conjurar Ritual, Fintar, Manobra, Preparar, Usar Item.</p>
+              <p class="mt-1"><strong>Completa:</strong> Corrida, Golpe de Misericórdia, Investida, Estabilizar (Medicina DT 20).</p>
+            </div>
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Especiais de Defesa (1/rod.)</div>
+              <p><strong>Bloqueio (Fortitude):</strong> soma bônus de Fortitude à RD contra ataque corpo a corpo.</p>
+              <p class="mt-0-5"><strong>Contra-Ataque (Luta):</strong> se o inimigo errar, ataca ele como reação.</p>
+              <p class="mt-0-5"><strong>Esquiva (Reflexos):</strong> soma bônus de Reflexos à Defesa.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAINEL 2: SITUAÇÕES & INTERLÚDIO -->
+        <div class="shield-panel panel-compact flex flex-col">
+          <div class="shield-heading flex items-end justify-between pb-1 mb-3">
+            <h2 class="title-xl">Situações</h2>
+            <button data-goto="acoes" class="goto-btn">Detalhes →</button>
+          </div>
+          <div class="space-y-2 text-11 leading-snug text-ink-900 flex-1">
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Situações Especiais</div>
+              <p><strong>Camuflagem Leve:</strong> 20% falha. <strong>Total:</strong> 50% falha.</p>
+              <p class="mt-0-5"><strong>Cobertura:</strong> +5 na Defesa (se linha de visão cruzar obstáculo).</p>
+              <p class="mt-0-5"><strong>Flanquear:</strong> +2 em ataques corpo a corpo (lados opostos).</p>
+            </div>
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Ferimentos & Morte</div>
+              <p><strong>Machucado:</strong> menos da metade dos PV totais.</p>
+              <p class="mt-0-5"><strong>Morrendo (0 PV):</strong> inconsciente; 3 turnos morrendo na cena = morte. Medicina DT 20 estabiliza.</p>
+              <p class="mt-0-5"><strong>Perda de Vida (v1.3):</strong> ignora RD.</p>
+            </div>
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Interlúdio (até 2 ações)</div>
+              <p>Alimentar-se • Dormir (1x) • Exercitar-se • Ler • Manutenção • Relaxar (1x) • Revisar Caso.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAINEL 3: EQUIPAMENTOS -->
+        <div class="shield-panel panel-compact flex flex-col">
+          <div class="shield-heading flex items-end justify-between pb-1 mb-3">
+            <h2 class="title-xl">Equipamentos</h2>
+            <button data-goto="equipamentos" class="goto-btn">Ver regras →</button>
+          </div>
+          <div class="space-y-2 text-11 leading-snug text-ink-900 flex-1">
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Proficiência em Armas</div>
+              <p><strong>Simples:</strong> todos usam.</p>
+              <p><strong>Táticas / Pesadas:</strong> exigem proficiência.</p>
+              <p><strong>Não proficiente:</strong> sofre <span class="font-mono font-bold text-crimson">-2d20</span> nos ataques.</p>
+            </div>
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Empunhadura</div>
+              <p><strong>Leve:</strong> 1 mão (pode usar Acuidade/Ágil).</p>
+              <p><strong>Uma Mão:</strong> 1 mão livre.</p>
+              <p><strong>Duas Mãos:</strong> exige ambas (empunhar = mov.).</p>
+            </div>
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Regras Rápidas</div>
+              <p><strong>Ágeis:</strong> permitem usar AGI no lugar de FOR em Luta.</p>
+              <p class="mt-0-5"><strong>Automáticas:</strong> podem disparar rajadas (-1d20 no ataque, +1 dado do mesmo tipo).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAINEL 4: CONDIÇÕES & DTs -->
+        <div class="shield-panel panel-compact flex flex-col">
+          <div class="shield-heading flex items-end justify-between pb-1 mb-3">
+            <h2 class="title-xl">Condições</h2>
+            <button data-goto="condicoes" class="goto-btn">Todas →</button>
+          </div>
+          <div class="space-y-2 text-11 leading-snug text-ink-900 flex-1">
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Tabela de Dificuldades</div>
+              <div class="grid grid-cols-2 gap-x-2 gap-y-0-5 font-mono text-10">
+                <span>Fácil: <strong>5</strong></span><span>Média: <strong>10</strong></span>
+                <span>Difícil: <strong>15</strong></span><span>Muito Dif.: <strong>20</strong></span>
+                <span>Formidável: <strong>25</strong></span><span>Heroica: <strong>30</strong></span>
+              </div>
+              <p class="mt-0-5 font-mono text-10">Quase Impossível: <strong>35</strong></p>
+            </div>
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Ajuda & Novas Tentativas</div>
+              <p><strong>Ajuda:</strong> cada ajudante testa (DT 10): sucesso dá <strong>+1</strong> (+1 extra a cada 10 acima).</p>
+              <p class="mt-0-5"><strong>Novas Tentativas:</strong> em geral não permitido após falha, salvo situações variadas.</p>
+            </div>
+            <div class="shield-card card-sm">
+              <div class="shield-subbar subbar-tag text-10 font-bold mb-1">Condições Críticas (v1.3)</div>
+              <p><strong>Desprevenido:</strong> -5 Def, -1d20 Refl.</p>
+              <p><strong>Sangrando:</strong> Vig DT 20 ou 1d6; Med DT 20 estabiliza.</p>
+              <p><strong>Enlouquecendo:</strong> 3 turnos = insano (Dipl. DT 20).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Second Row: Sanidade Teaser + Anotações da Sessão -->
+      <div class="grid-3-lg">
+        <div class="shield-panel panel col-lg-2">
+          <div class="shield-heading flex items-end justify-between pb-1 mb-3">
+            <h2 class="title-lg">Sanidade & Loucura (Escudo 2)</h2>
+            <button data-goto="sanidade" class="goto-btn">Abrir tabelas 1d20 / 1d10 / 1d6 →</button>
+          </div>
+          <div class="grid-3-sm text-xs">
+            <div class="shield-card card-md">
+              <p class="font-bold text-crimson">Perturbado (&lt;50% SAN)</p>
+              <p class="mt-1 text-11 text-ink-800">1ª vez na cena: recebe um efeito de insanidade (Tabela 5.1 — 1d20) sem penalidade mecânica direta.</p>
+            </div>
+            <div class="shield-card card-md">
+              <p class="font-bold text-ink-950">Inspiração Resoluta</p>
+              <p class="mt-1 text-11 text-ink-800">Quando um personagem morre, o jogador rola <strong>1d10</strong> por rodada para conceder bônus a outro agente.</p>
+            </div>
+            <div class="shield-card card-md">
+              <p class="font-bold text-ink-950">Loucura Não Letal</p>
+              <p class="mt-1 text-11 text-ink-800">Agente insano continua jogando por um tempo com um efeito severo e irreversível (<strong>1d6</strong>).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="shield-panel panel flex flex-col">
+          <div class="divider-bottom flex items-center justify-between pb-1 mb-2">
+            <h2 class="title-hand">Anotações do Mestre</h2>
+            <span id="notesSavedIndicator" class="font-mono text-10 font-bold text-emerald-700 opacity-0 transition">Salvo</span>
+          </div>
+          <textarea
+            id="gmNotes"
+            rows="4"
+            placeholder="Anote nomes de NPCs, pistas, DTs improvisadas..."
+            class="notes-input"
+          ></textarea>
+          <div class="mt-1-5 flex items-center justify-between text-10 text-ink-600">
+            <span>Salvo automaticamente no navegador</span>
+            <button id="clearNotesBtn" type="button" class="hover-crimson font-bold">Limpar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AÇÕES, SITUAÇÕES, FERIMENTOS & INTERLÚDIO -->
+    <section id="tab-acoes" class="tab-panel hidden space-y-5">
+      <div class="shield-panel panel-responsive">
+        <h2 class="shield-heading title-xl pb-1 mb-4">Ações & Situações Especiais</h2>
+        <div id="actionsGrid" class="card-grid"></div>
+      </div>
+
+      <div class="shield-panel panel-responsive">
+        <h3 class="shield-heading title-lg pb-1 mb-3">Situações Especiais & Ferimentos</h3>
+        <div class="shield-card table-wrap mb-3">
+          <table class="data-table">
+            <thead class="shield-subbar data-table-head">
+              <tr>
+                <th class="cell">Situação</th>
+                <th class="cell font-mono">Efeito</th>
+                <th class="cell">Observação</th>
+              </tr>
+            </thead>
+            <tbody class="data-table-body">
+              <tr class="data-row"><td class="cell font-bold">Camuflagem Leve</td><td class="cell font-mono text-crimson font-bold">20% falha</td><td class="cell">1–2 no 1d10 (neblina, folhagem, penumbra).</td></tr>
+              <tr class="data-row"><td class="cell font-bold">Camuflagem Total</td><td class="cell font-mono text-crimson font-bold">50% falha</td><td class="cell">1–5 no 1d10 (escuridão total, alvo cego).</td></tr>
+              <tr class="data-row"><td class="cell font-bold">Cobertura</td><td class="cell font-mono text-emerald-800 font-bold">+5 Defesa</td><td class="cell">Linha de visão cruza obstáculo (parede, carro, árvore).</td></tr>
+              <tr class="data-row"><td class="cell font-bold">Flanquear</td><td class="cell font-mono text-emerald-800 font-bold">+2 Ataque</td><td class="cell">Apenas corpo a corpo, em lados opostos ao alvo.</td></tr>
+              <tr class="data-row"><td class="cell font-bold">Caído</td><td class="cell font-mono font-bold">-5 CaC / +5 Dist.</td><td class="cell">Levantar exige ação de movimento.</td></tr>
+              <tr class="data-row"><td class="cell font-bold">Perda de Vida (v1.3)</td><td class="cell font-mono text-crimson font-bold">Ignora RD</td><td class="cell">Reduz PV diretamente sem ser afetada por RD.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="situationsGrid" class="card-grid"></div>
+      </div>
+
+      <div class="shield-panel panel-responsive">
+        <h3 class="shield-heading title-lg pb-1 mb-3">Manobras de Combate (Luta oposto)</h3>
+        <div id="maneuversGrid" class="card-grid"></div>
+      </div>
+
+      <div class="shield-panel panel-responsive">
+        <div class="shield-heading flex flex-wrap items-center justify-between gap-2 pb-1 mb-3">
+          <h3 class="title-lg">Interlúdio</h3>
+          <span class="font-sans text-11 font-bold text-ink-800 mb-1">Cada personagem faz até 2 ações</span>
+        </div>
+        <div id="interludeGrid" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EQUIPAMENTOS -->
+    <section id="tab-equipamentos" class="tab-panel hidden space-y-5">
+      <div class="shield-panel panel-responsive">
+        <h2 class="shield-heading title-xl pb-1 mb-3">Equipamentos & Regras de Armas</h2>
+        <div id="equipRulesGrid" class="card-grid"></div>
+      </div>
+
+      <!-- Tabela de Armas -->
+      <div class="shield-panel panel-responsive">
+        <div class="shield-heading heading-split gap-2 pb-1-5 mb-3">
+          <h3 class="title-lg">Tabela 3.3: Armas</h3>
+          <div id="weaponFilterChips" class="flex flex-wrap gap-1 font-sans mb-1">
+            <button type="button" data-wfilter="Todas" class="wfilter-btn chip chip--11 chip--deep is-active">Todas</button>
+            <button type="button" data-wfilter="Simples" class="wfilter-btn chip chip--11">Simples</button>
+            <button type="button" data-wfilter="Tática" class="wfilter-btn chip chip--11">Táticas</button>
+            <button type="button" data-wfilter="Pesada" class="wfilter-btn chip chip--11">Pesadas</button>
+          </div>
+        </div>
+        <div class="shield-card table-wrap">
+          <table class="data-table">
+            <thead class="shield-subbar data-table-head">
+              <tr>
+                <th class="cell">Arma</th>
+                <th class="cell-sm">Prof. / Emp.</th>
+                <th class="cell-sm text-center font-mono">Cat.</th>
+                <th class="cell-sm text-center font-mono">Dano</th>
+                <th class="cell-sm text-center font-mono">Crítico</th>
+                <th class="cell-sm text-center">Alcance</th>
+                <th class="cell-sm text-center font-mono">Tipo</th>
+                <th class="cell-sm text-center font-mono">Esp.</th>
+              </tr>
+            </thead>
+            <tbody id="weaponsTableBody" class="data-table-body"></tbody>
+          </table>
+        </div>
+        <p class="mt-2 text-10 text-ink-700">Tipos: <strong>C</strong> Corte • <strong>I</strong> Impacto • <strong>P</strong> Perfuração • <strong>B</strong> Balístico. Ataque desarmado: 1d3 não letal (leve). Arma improvisada: -1d20 no ataque, 1d6 (uma mão).</p>
+      </div>
+
+      <!-- Munições & Proteções -->
+      <div class="grid-2-lg">
+        <div class="shield-panel panel">
+          <h3 class="shield-heading title-lg pb-1 mb-3">Tabela 3.4: Munições</h3>
+          <div class="shield-card table-wrap">
+            <table class="data-table">
+              <thead class="shield-subbar data-table-head">
+                <tr><th class="cell">Munição</th><th class="cell-sm text-center font-mono">Categoria</th><th class="cell-sm text-center font-mono">Espaços</th></tr>
+              </thead>
+              <tbody id="ammoTableBody" class="data-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="shield-panel panel">
+          <h3 class="shield-heading title-lg pb-1 mb-3">Tabela 3.6: Proteções</h3>
+          <div class="shield-card table-wrap">
+            <table class="data-table">
+              <thead class="shield-subbar data-table-head">
+                <tr><th class="cell">Proteção</th><th class="cell-sm text-center font-mono">Defesa</th><th class="cell-sm text-center font-mono">Categoria</th><th class="cell-sm text-center font-mono">Espaços</th></tr>
+              </thead>
+              <tbody id="armorTableBody" class="data-table-body"></tbody>
+            </table>
+          </div>
+          <p class="mt-2 text-10 text-ink-700">Escudos contam como proteção pesada para proficiência.</p>
+        </div>
+      </div>
+
+      <!-- Modificações para Armas & Proteções -->
+      <div class="grid-2-lg">
+        <div class="shield-panel panel">
+          <h3 class="shield-heading title-lg pb-1 mb-3">Modificações para Armas</h3>
+          <div class="shield-card table-wrap">
+            <table class="data-table">
+              <thead class="shield-subbar data-table-head">
+                <tr><th class="cell">Modificação</th><th class="cell-sm">Uso</th><th class="cell">Efeito</th></tr>
+              </thead>
+              <tbody id="weaponModsBody" class="data-table-body"></tbody>
+            </table>
+          </div>
+          <p class="mt-2 text-10 text-ink-700">Cada modificação aumenta a categoria do item em +1.</p>
+        </div>
+
+        <div class="shield-panel panel">
+          <h3 class="shield-heading title-lg pb-1 mb-3">Modificações para Proteções</h3>
+          <div class="shield-card table-wrap">
+            <table class="data-table">
+              <thead class="shield-subbar data-table-head">
+                <tr><th class="cell">Modificação</th><th class="cell">Efeito</th></tr>
+              </thead>
+              <tbody id="armorModsBody" class="data-table-body"></tbody>
+            </table>
+          </div>
+          <p class="mt-2 text-10 text-ink-700">Nota: As tabelas de <em>Equipamentos Gerais</em> e <em>Estatísticas de Objetos</em> da imagem enviada ainda aguardam recorte mais nítido caso queira incluí-las linha a linha.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CONDIÇÕES -->
+    <section id="tab-condicoes" class="tab-panel hidden space-y-4">
+      <div class="shield-panel panel-responsive">
+        <div class="shield-heading heading-split gap-3 pb-2 mb-4">
+          <h2 class="title-xl">Condições (v1.3)</h2>
+          <div id="condFilterChips" class="flex flex-wrap gap-1-5 font-sans mb-1"></div>
+        </div>
+        <div id="conditionsGrid" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SANIDADE (ESCUDO 2 COMPLETO!) -->
+    <section id="tab-sanidade" class="tab-panel hidden space-y-5">
+      <!-- Insanidade & Loucura -->
+      <div class="shield-panel panel-responsive">
+        <h2 class="shield-heading title-xl pb-1 mb-4">Sanidade — Insanidade & Loucura</h2>
+        <div class="grid-3-sm text-xs">
+          <div class="shield-card card">
+            <div class="shield-subbar subbar-tag-wide text-10 font-bold mb-1-5">Perturbado</div>
+            <p class="leading-relaxed text-ink-900">Se estiver com menos da metade de sua Sanidade total, você está perturbado. Na primeira vez que isso acontece em uma cena, recebe um efeito de insanidade (Tabela 5.1), que não possui consequências mecânicas, mas afeta sua interpretação.</p>
+          </div>
+          <div class="shield-card card">
+            <div class="shield-subbar subbar-tag-wide text-10 font-bold mb-1-5">Enlouquecendo (v1.3)</div>
+            <p class="leading-relaxed text-ink-900">Se for reduzido a Sanidade 0, adquire <em>enlouquecendo</em>. Se iniciar três turnos enlouquecendo na mesma cena (não necessariamente consecutivos), sucumbe à loucura e fica insano (torna-se um NPC sob controle do mestre). Encerrada com teste de <strong>Diplomacia (DT 20, +5 por vez acalmado na cena)</strong> ou qualquer efeito que cure pelo menos 1 de Sanidade.</p>
+          </div>
+          <div class="shield-card card">
+            <div class="shield-subbar subbar-tag-wide text-10 font-bold mb-1-5">Perdas Permanentes</div>
+            <p class="leading-relaxed text-ink-900">Quando você conjura um ritual, existe uma chance de perder Sanidade permanentemente. Além disso, quando você transcende, não ganha Sanidade por aquele NEX.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela 5.1: Efeitos de Insanidade (1d20) -->
+      <div class="shield-panel panel-responsive">
+        <div class="shield-heading flex flex-wrap items-center justify-between gap-2 pb-1-5 mb-3">
+          <h3 class="title-lg">Tabela 5.1: Efeitos de Insanidade (1d20)</h3>
+          <button id="rollInsanityBtn" type="button" class="btn-dark font-sans mb-1 inline-flex items-center gap-1-5 px-3 py-1 transition">
+            <i data-lucide="dices" class="icon-sm"></i>
+            <span>Rolar 1d20</span>
+          </button>
+        </div>
+        <div id="insanityRollResult" class="shield-card roll-result hidden"></div>
+        <div class="shield-card table-wrap">
+          <table class="data-table">
+            <thead class="shield-subbar data-table-head">
+              <tr>
+                <th class="cell w-14 font-mono">1d20</th>
+                <th class="cell">Efeito de Insanidade</th>
+              </tr>
+            </thead>
+            <tbody id="insanityTableBody" class="data-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Inspiração Resoluta (1d10) + Loucura Não Letal (1d6) -->
+      <div class="grid-2-lg">
+        <div class="shield-panel panel-responsive">
+          <div class="shield-heading flex flex-wrap items-center justify-between gap-2 pb-1-5 mb-3">
+            <h3 class="title-lg">Inspiração Resoluta (1d10)</h3>
+            <button id="rollInspirationBtn" type="button" class="btn-dark font-sans mb-1 inline-flex items-center gap-1-5 px-3 py-1 transition">
+              <i data-lucide="dices" class="icon-sm"></i>
+              <span>Rolar 1d10</span>
+            </button>
+          </div>
+          <p class="card-text mb-3">Quando um personagem morre, seu jogador pode rolar 1d10 no início de cada rodada até o final da cena e fornecer o bônus para outro personagem à escolha.</p>
+          <div id="inspirationRollResult" class="shield-card roll-result hidden"></div>
+          <div id="inspirationList" class="space-y-2"></div>
+        </div>
+
+        <div class="shield-panel panel-responsive">
+          <div class="shield-heading flex flex-wrap items-center justify-between gap-2 pb-1-5 mb-3">
+            <h3 class="title-lg">Loucura Não Letal (1d6)</h3>
+            <button id="rollNonLethalBtn" type="button" class="btn-dark font-sans mb-1 inline-flex items-center gap-1-5 px-3 py-1 transition">
+              <i data-lucide="dices" class="icon-sm"></i>
+              <span>Rolar 1d6</span>
+            </button>
+          </div>
+          <p class="card-text mb-3">O personagem insano continua sob controle do jogador com um efeito severo e irreversível. Role 1d6 para determinar:</p>
+          <div id="nonLethalRollResult" class="shield-card roll-result hidden"></div>
+          <div id="nonLethalList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: PERÍCIAS, DT, AJUDA & NOVAS TENTATIVAS -->
+    <section id="tab-pericias" class="tab-panel hidden space-y-4">
+      <div class="grid-3-lg">
+        <div class="shield-panel panel">
+          <h3 class="shield-heading title-lg pb-1 mb-2-5">Tabela de Dificuldades</h3>
+          <table class="shield-card data-table">
+            <thead class="shield-subbar data-table-head">
+              <tr><th class="cell-md">Tarefa</th><th class="cell-md font-mono">DT</th><th class="cell-md">Exemplo</th></tr>
+            </thead>
+            <tbody class="data-table-body">
+              <tr><td class="cell-md font-semibold">Fácil</td><td class="cell-md font-mono font-bold">5</td><td class="cell-md">Escutar conversa através da porta (Percepção)</td></tr>
+              <tr><td class="cell-md font-semibold">Média</td><td class="cell-md font-mono font-bold">10</td><td class="cell-md">Subir em barranco (Atletismo)</td></tr>
+              <tr><td class="cell-md font-semibold">Difícil</td><td class="cell-md font-mono font-bold">15</td><td class="cell-md">Montar acampamento improvisado (Sobrevivência)</td></tr>
+              <tr><td class="cell-md font-semibold">Muito Difícil</td><td class="cell-md font-mono font-bold">20</td><td class="cell-md">Estabilizar morrendo (Medicina) / Acalmar</td></tr>
+              <tr><td class="cell-md font-semibold">Formidável</td><td class="cell-md font-mono font-bold">25</td><td class="cell-md">Hackear servidor do Pentágono (Tecnologia)</td></tr>
+              <tr><td class="cell-md font-semibold">Heroica</td><td class="cell-md font-mono font-bold">30</td><td class="cell-md">Decifrar pergaminho em ritual ancestral (Ocultismo)</td></tr>
+              <tr><td class="cell-md font-semibold">Quase Impossível</td><td class="cell-md font-mono font-bold">35</td><td class="cell-md">Convencer inimigo a ajudar (Diplomacia)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="shield-panel panel">
+          <h3 class="shield-heading title-lg pb-1 mb-2-5">Novas Tentativas</h3>
+          <p class="body-text leading-relaxed">Em geral, você <strong>não pode</strong> tentar novamente um teste no qual tenha falhado. Por exemplo, se falhou em Tecnologia para hackear um computador, não tem mais o conhecimento necessário.</p>
+          <p class="body-text mt-2 leading-relaxed">Porém, às vezes o mestre pode deixar tentar novamente gastando mais tempo, variando possibilidades ou sofrendo penalidades. Ex.: forçar uma porta com Atletismo aumenta a DT em <strong>+5</strong> a cada falha (15 → 20 → 25).</p>
+        </div>
+
+        <div class="shield-panel panel">
+          <h3 class="shield-heading title-lg pb-1 mb-2-5">Ajuda</h3>
+          <p class="body-text leading-relaxed">Os personagens trabalham juntos para realizar uma tarefa. Nesse caso, um personagem é o <strong>líder</strong> (geralmente o de maior bônus) e os outros são <strong>ajudantes</strong>.</p>
+          <p class="body-text mt-2 leading-relaxed">Cada ajudante faz um teste (DT 10) da mesma perícia (ou outra que faça sentido). Cada ajudante que passar concede ao líder <strong>+1</strong>, com <strong>+1 adicional para cada 10 pontos</strong> acima da DT (20 = +2, 30 = +3...). Após os ajudantes, o líder faz o teste final com os bônus.</p>
+        </div>
+      </div>
+
+      <div class="shield-panel panel-responsive">
+        <div class="shield-heading heading-split gap-3 pb-2 mb-3">
+          <h3 class="title-lg">As 28 Perícias</h3>
+          <div class="flex flex-wrap gap-1-5 font-sans mb-1" id="skillAttrFilters">
+            <button data-attr="ALL" class="attr-btn chip chip--12 is-active">Todas</button>
+            <button data-attr="AGI" class="attr-btn chip chip--12">AGI</button>
+            <button data-attr="FOR" class="attr-btn chip chip--12">FOR</button>
+            <button data-attr="INT" class="attr-btn chip chip--12">INT</button>
+            <button data-attr="PRE" class="attr-btn chip chip--12">PRE</button>
+            <button data-attr="VIG" class="attr-btn chip chip--12">VIG</button>
+            <button id="toggleTrainedOnlyBtn" type="button" class="chip chip--12">Só Treinadas</button>
+          </div>
+        </div>
+        <div class="shield-card table-wrap">
+          <table class="data-table">
+            <thead class="shield-subbar data-table-head">
+              <tr>
+                <th class="cell-tall">Perícia</th>
+                <th class="cell-tall-sm">Atrib.</th>
+                <th class="cell-tall-sm text-center">Trein.?</th>
+                <th class="cell-tall-sm text-center">Carga?</th>
+                <th class="cell-tall-sm text-center">Kit?</th>
+                <th class="cell-tall">Uso Rápido / DT</th>
+              </tr>
+            </thead>
+            <tbody id="skillsTableBody" class="data-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: RASTREADOR DE MESA -->
+    <section id="tab-rastreador" class="tab-panel hidden space-y-4">
+      <div class="shield-panel panel-responsive">
+        <div class="shield-heading heading-split gap-3 pb-2 mb-4">
+          <h2 class="title-xl">Rastreador de Mesa</h2>
+          <div class="flex flex-wrap items-center gap-2 font-sans mb-1">
+            <div class="round-badge inline-flex items-center gap-1-5">
+              <span>Rodada</span>
+              <span id="roundNumber" class="font-mono text-crimson text-sm">1</span>
+            </div>
+            <button id="prevTurnBtn" type="button" class="btn-light-thin px-2-5 py-1">← Ant.</button>
+            <button id="nextTurnBtn" type="button" class="btn-dark px-3 py-1">Próximo Turno →</button>
+            <button id="sortInitBtn" type="button" class="btn-light-thin px-2-5 py-1">Ordenar</button>
+          </div>
+        </div>
+
+        <form id="addCombatantForm" class="shield-card combatant-form card mb-4">
+          <div class="col-lg-2">
+            <label class="field-label">Agente / Criatura</label>
+            <input id="cName" required type="text" placeholder="Ex.: Arthur ou Zumbi de Sangue" class="field w-full text-xs" />
+          </div>
+          <div>
+            <label class="field-label">Iniciativa</label>
+            <input id="cInit" type="number" value="15" class="field w-full font-mono text-xs" />
+          </div>
+          <div>
+            <label class="field-label">PV Máx</label>
+            <input id="cHp" type="number" value="45" min="1" class="field w-full font-mono text-xs" />
+          </div>
+          <div>
+            <label class="field-label">PE Máx</label>
+            <input id="cPe" type="number" value="10" min="0" class="field w-full font-mono text-xs" />
+          </div>
+          <div>
+            <label class="field-label">SAN Máx</label>
+            <input id="cSan" type="number" value="20" min="0" class="field w-full font-mono text-xs" />
+          </div>
+          <button type="submit" class="btn-crimson inline-flex items-center justify-center gap-1 px-3 py-1-5">
+            <i data-lucide="plus" class="icon-md"></i>
+            <span>Adicionar</span>
+          </button>
+        </form>
+
+        <div id="combatantsList" class="space-y-2-5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dice Roller Drawer -->
+  <aside id="diceDrawer" class="drawer--closed drawer">
+    <div class="divider-bottom flex items-center justify-between pb-2-5">
+      <div class="flex items-center gap-2">
+        <i data-lucide="dices" class="icon-lg text-crimson"></i>
+        <h2 class="title-hand">Rolador de Dados</h2>
+      </div>
+      <button id="closeDiceDrawerBtn" type="button" class="icon-btn p-1-5">
+        <i data-lucide="x" class="icon-md"></i>
+      </button>
+    </div>
+
+    <div class="scrollbar-thin mt-4 space-y-4 flex-1 overflow-y-auto pr-1">
+      <div class="shield-card card-lg">
+        <p class="text-xs font-bold text-ink-950 mb-2">Teste de Atributo / Perícia (d20)</p>
+        <div class="grid grid-cols-2 gap-2-5">
+          <div>
+            <label class="field-label-muted">Atributo (0–6)</label>
+            <input id="diceAttr" type="number" min="0" max="6" value="2" class="field w-full font-mono text-sm" />
+          </div>
+          <div>
+            <label class="field-label-muted">Bônus</label>
+            <input id="diceBonus" type="number" value="5" class="field w-full font-mono text-sm" />
+          </div>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-1">
+          <button data-setbonus="0" class="bonus-chip">+0</button>
+          <button data-setbonus="5" class="bonus-chip">+5</button>
+          <button data-setbonus="10" class="bonus-chip">+10</button>
+          <button data-setbonus="15" class="bonus-chip">+15</button>
+        </div>
+        <button id="rollSkillBtn" type="button" class="btn-dark mt-3 w-full py-2 transition">Rolar Teste</button>
+      </div>
+
+      <div class="shield-card card-lg">
+        <p class="text-xs font-bold text-ink-950 mb-2">Dados de Dano / Tabelas</p>
+        <div class="flex gap-2">
+          <input id="customDiceExpr" type="text" value="2d6+3" class="field flex-1 font-mono text-xs" />
+          <button id="rollCustomBtn" type="button" class="btn-crimson-flat px-3 py-1-5">Rolar</button>
+        </div>
+        <div class="mt-2-5 grid grid-cols-4 gap-1-5">
+          <button data-quickdice="1d4" class="qdice-btn">d4</button>
+          <button data-quickdice="1d6" class="qdice-btn">d6</button>
+          <button data-quickdice="1d8" class="qdice-btn">d8</button>
+          <button data-quickdice="1d10" class="qdice-btn">d10</button>
+          <button data-quickdice="1d12" class="qdice-btn">d12</button>
+          <button data-quickdice="1d20" class="qdice-btn">d20</button>
+          <button data-quickdice="1d100" class="qdice-btn">d100</button>
+          <button data-quickdice="2d6" class="qdice-btn">2d6</button>
+        </div>
+      </div>
+
+      <div id="lastRollBox" class="shield-card last-roll hidden">
+        <p class="text-10 font-bold uppercase text-ink-600" id="lastRollLabel">Resultado</p>
+        <p class="mt-1 font-mono text-4xl font-extrabold text-crimson" id="lastRollTotal">—</p>
+        <p class="mt-1 font-mono text-11 text-ink-700" id="lastRollDetail"></p>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-10 font-bold uppercase text-ink-700">Histórico</p>
+          <button id="clearRollHistoryBtn" type="button" class="link-btn-muted text-10 font-bold">Limpar</button>
+        </div>
+        <div id="rollHistoryList" class="space-y-1-5 text-xs"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Pinned Rules Drawer -->
+  <aside id="pinDrawer" class="drawer--closed drawer">
+    <div class="divider-bottom flex items-center justify-between pb-2-5">
+      <div class="flex items-center gap-2">
+        <i data-lucide="pin" class="icon-lg text-crimson"></i>
+        <h2 class="title-hand">Regras Fixadas</h2>
+      </div>
+      <button id="closePinDrawerBtn" type="button" class="icon-btn p-1-5">
+        <i data-lucide="x" class="icon-md"></i>
+      </button>
+    </div>
+    <div id="pinnedList" class="scrollbar-thin mt-4 space-y-2-5 flex-1 overflow-y-auto pr-1"></div>
+  </aside>
+
+  <!-- GitHub Sync Modal -->
+  <div id="syncModal" class="modal-overlay hidden">
+    <div class="shield-panel modal-box">
+      <div class="divider-bottom flex items-center justify-between pb-2 mb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="github" class="icon-lg text-ink-950"></i>
+          <h2 class="title-hand">Sync GitHub (mesa.json)</h2>
+        </div>
+        <button id="closeSyncModalBtn" type="button" class="icon-btn p-1">
+          <i data-lucide="x" class="icon-md"></i>
+        </button>
+      </div>
+
+      <p class="text-11 leading-snug text-ink-700 mb-3">
+        Sincroniza suas <strong>Anotações</strong>, <strong>Rastreador de Mesa</strong>, <strong>Fixados</strong> e <strong>Histórico de Dados</strong> direto no arquivo JSON do seu repositório. O token fica salvo apenas neste navegador (<code>localStorage</code>).
+      </p>
+
+      <div class="space-y-2-5 text-xs">
+        <div>
+          <label class="field-label">Repositório (usuario/repo)</label>
+          <input id="ghRepo" type="text" value="Bryan-OLima/EscudoOrdem" class="field w-full font-mono text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="field-label">Branch</label>
+            <input id="ghBranch" type="text" value="main" class="field w-full font-mono text-xs" />
+          </div>
+          <div>
+            <label class="field-label">Arquivo</label>
+            <input id="ghPath" type="text" value="mesa.json" class="field w-full font-mono text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Token GitHub (Fine-grained PAT)</label>
+          <input id="ghToken" type="password" placeholder="github_pat_..." class="field w-full font-mono text-xs" />
+          <p class="mt-1 text-10 text-ink-600">Permissão necessária: <strong>Contents: Read and write</strong> apenas neste repo.</p>
+        </div>
+      </div>
+
+      <div id="syncStatusBox" class="shield-card sync-status hidden"></div>
+
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <button id="ghPullBtn" type="button" class="btn-light inline-flex items-center justify-center gap-1-5 py-2 transition">
+          <i data-lucide="download" class="icon-sm"></i>
+          <span>Carregar do Repo</span>
+        </button>
+        <button id="ghPushBtn" type="button" class="btn-dark inline-flex items-center justify-center gap-1-5 py-2 transition">
+          <i data-lucide="upload" class="icon-sm"></i>
+          <span>Salvar no Repo</span>
+        </button>
+      </div>
+
+      <div class="divider-top mt-3 pt-3 flex flex-wrap items-center justify-between gap-2 text-11">
+        <button id="exportJsonBtn" type="button" class="link-btn inline-flex items-center gap-1 font-bold">
+          <i data-lucide="file-down" class="icon-sm"></i>
+          <span>Baixar mesa.json</span>
+        </button>
+        <label class="link-btn inline-flex items-center gap-1 font-bold cursor-pointer">
+          <i data-lucide="file-up" class="icon-sm"></i>
+          <span>Importar .json</span>
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="saveGhCfgBtn" type="button" class="link-crimson font-bold">Salvar Config</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="js/firebase.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
