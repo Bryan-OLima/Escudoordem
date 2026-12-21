@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 
 export function LoginPage() {
   const { signInWithGoogle, loading: authLoading } = useAuth();
@@ -25,7 +26,7 @@ export function LoginPage() {
   };
 
   return (
-    <section className="book-stage" aria-label="Acesso ao Escudo do Mestre">
+    <section className="book-stage" aria-label="Acesso ao Terminal da Ordem">
       <div className="book-stage-bg" aria-hidden="true">
         <img
           src="/src/assets/images/ordem_medo_map_bg.webp"
@@ -43,30 +44,14 @@ export function LoginPage() {
         </header>
 
         <div className="book-body">
-          <svg
+          <img
+            src={logoUrl}
+            alt="Logo Terminal da Ordem"
             className="book-emblem"
-            viewBox="0 0 64 64"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <path
-              d="M32 4L54 12V30C54 44.5 44.6 54.8 32 60C19.4 54.8 10 44.5 10 30V12L32 4Z"
-              stroke="currentColor"
-              strokeWidth="2.2"
-            />
-            <path
-              d="M32 9.5L49 15.8V30C49 41.6 41.7 49.9 32 54.4C22.3 49.9 15 41.6 15 30V15.8L32 9.5Z"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeOpacity="0.45"
-            />
-            <circle cx="32" cy="30" r="10.5" stroke="#991b1b" strokeWidth="1.8" />
-            <path d="M32 16.5V43.5M18.5 30H45.5" stroke="#991b1b" strokeWidth="1.4" />
-            <path d="M32 24.5L37.5 30L32 35.5L26.5 30L32 24.5Z" fill="#991b1b" />
-          </svg>
+          />
 
-          <h1 className="book-title">Escudo do Mestre</h1>
+          <h1 className="book-title">Terminal da Ordem</h1>
+          <p className="book-kicker">Escudo do Mestre</p>
 
           <div className="book-divider-ornament" aria-hidden="true">
             <span className="book-rule-diamond" />

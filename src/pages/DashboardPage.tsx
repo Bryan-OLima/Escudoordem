@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Download, LogOut, Shield, Trash2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import { DEFAULT_COMBATANTS, type Combatant, type RollRecord } from '../data/shieldData';
 
@@ -76,15 +77,15 @@ export function DashboardPage() {
             <div className="flex items-center justify-between gap-3">
               <Link to="/" className="dashboard-header-link" title="Voltar ao Escudo do Mestre">
                 <div className="logo-mark">
-                  <Shield className="icon-lg" />
+                  <img src={logoUrl} alt="Logo Terminal da Ordem" className="logo-mark-img" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h1 className="site-title">Dashboard do Mestre</h1>
+                    <h1 className="site-title">Terminal da Ordem</h1>
                     <span className="version-badge">v1.3</span>
                   </div>
                   <p className="truncate text-11 text-zinc-400">
-                    Ordem Paranormal RPG • Área do Mestre e gestão da mesa
+                    Escudo do Mestre • Dashboard e gestão da mesa
                   </p>
                 </div>
               </Link>

@@ -110,10 +110,11 @@
 }
 
 .book-emblem {
-  width: 64px;
-  height: 64px;
-  color: var(--color-ink-950);
+  width: var(--space-20);
+  height: var(--space-20);
+  object-fit: contain;
   margin-bottom: var(--space-4);
+  filter: drop-shadow(0 2px 4px rgb(var(--rgb-black) / 0.35));
 }
 
 .book-title {
@@ -124,6 +125,16 @@
   letter-spacing: 0.02em;
   color: var(--color-ink-950);
   text-wrap: balance;
+}
+
+.book-kicker {
+  margin-top: var(--space-1-5);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-crimson);
 }
 
 .book-divider-ornament {

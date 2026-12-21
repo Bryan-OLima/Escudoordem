@@ -11,7 +11,6 @@ import {
   Pin,
   Plus,
   Search,
-  Shield,
   Swords,
   Trash2,
   Users,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import { DiceDrawer } from '../components/DiceDrawer';
 import { PinnedDrawer } from '../components/PinnedDrawer';
@@ -419,15 +419,15 @@ export function ShieldPage() {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2-5 min-w-0">
                 <div className="logo-mark">
-                  <Shield className="icon-lg" />
+                  <img src={logoUrl} alt="Logo Terminal da Ordem" className="logo-mark-img" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h1 className="site-title">Escudo do Mestre</h1>
+                    <h1 className="site-title">Terminal da Ordem</h1>
                     <span className="version-badge">v1.3</span>
                   </div>
                   <p className="truncate text-11 text-zinc-400">
-                    Ordem Paranormal RPG • Ações, Situações, Equipamentos, Condições &amp; Sanidade
+                    Escudo do Mestre • Ordem Paranormal RPG
                   </p>
                 </div>
               </div>

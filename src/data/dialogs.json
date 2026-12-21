@@ -1,7 +1,7 @@
 {
   "LOGOUT": {
     "title": "Sair da conta",
-    "message": "Você será desconectado do Escudo do Mestre. Deseja sair?",
+    "message": "Você será desconectado do Terminal da Ordem. Deseja sair?",
     "confirmLabel": "Sair",
     "cancelLabel": "Ficar",
     "variant": "default"

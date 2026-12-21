@@ -1,6 +1,6 @@
 {
-  "name": "Escudo do Mestre — Ordem Paranormal RPG v1.3",
-  "description": "Escudo do Mestre digital para Ordem Paranormal RPG v1.3 com acesso via Google e identidade visual inspirada nas páginas do livro de regras.",
+  "name": "Terminal da Ordem — Escudo do Mestre v1.3",
+  "description": "Terminal da Ordem — Escudo do Mestre digital para Ordem Paranormal RPG v1.3 com acesso via Google e estética inspirada no Medo.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
