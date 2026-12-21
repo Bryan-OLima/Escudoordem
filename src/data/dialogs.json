@@ -1,0 +1,30 @@
+{
+  "LOGOUT": {
+    "title": "Sair da conta",
+    "message": "Você será desconectado do Escudo do Mestre. Deseja sair?",
+    "confirmLabel": "Sair",
+    "cancelLabel": "Ficar",
+    "variant": "default"
+  },
+  "REMOVE_COMBATANT": {
+    "title": "Remover combatente",
+    "message": "Remover {name} do rastreador? PV, PE, SAN e condições serão perdidos.",
+    "confirmLabel": "Remover",
+    "cancelLabel": "Cancelar",
+    "variant": "danger"
+  },
+  "CLEAR_NOTES": {
+    "title": "Limpar anotações",
+    "message": "Todo o texto das Anotações do Mestre será apagado. Essa ação não pode ser desfeita.",
+    "confirmLabel": "Limpar",
+    "cancelLabel": "Cancelar",
+    "variant": "danger"
+  },
+  "CLEAR_ROLL_HISTORY": {
+    "title": "Limpar histórico de rolagens",
+    "message": "O histórico de rolagens será apagado. Essa ação não pode ser desfeita.",
+    "confirmLabel": "Limpar",
+    "cancelLabel": "Cancelar",
+    "variant": "danger"
+  }
+}

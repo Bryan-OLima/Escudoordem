@@ -32,9 +32,10 @@ Registro das principais escolhas técnicas do projeto e seus motivos.
   2. `base.css`
   3. `styles.css`
   4. `components.css`
-  5. `utilities.css`
-  6. `login.css`
-  7. `dashboard.css`
+  5. `dialog.css`
+  6. `utilities.css`
+  7. `login.css`
+  8. `dashboard.css`
 - **Motivo:** Preservar 100% da identidade editorial do livro de regras de Ordem Paranormal RPG v1.3 e manter estilos previsíveis e fáceis de evoluir.
 
 ## ADR-05 — Persistência Local e Preparação para Evolução

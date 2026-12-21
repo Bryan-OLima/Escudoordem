@@ -19,4 +19,5 @@ Diretrizes operacionais, visuais e de código que guiam todas as alterações. E
 ---
 
 ## Novas Regras (Espaço para Alimentação Contínua)
+- **Diálogos:** todo diálogo novo deve ser construído sobre `src/components/Dialog.tsx`; confirmações usam `ConfirmDialog` (`variant="danger"` para ações destrutivas). O `SyncModal` legado permanece como está.
 - _Adicionar novas regras de negócio, UX ou código abaixo conforme forem definidas._

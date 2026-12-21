@@ -1,0 +1,72 @@
+/* ==========================================================================
+   dialog.css
+   Diálogos (Dialog e ConfirmDialog). Reaproveita .modal-overlay, .shield-panel
+   e .modal-box; aqui ficam só os ajustes próprios do diálogo. Usa apenas tokens.
+   ========================================================================== */
+
+.dialog-box {
+  max-width: var(--container-sm);
+  animation: popIn 0.22s ease-out;
+}
+
+.dialog-box:focus {
+  outline: none;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+  border-bottom: 2px solid var(--color-ink-900);
+}
+
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-hand);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-2xl);
+  color: var(--color-ink-950);
+}
+
+.dialog-title--danger {
+  color: var(--color-crimson);
+}
+
+.dialog-close {
+  padding: var(--space-1);
+}
+
+.dialog-body {
+  font-size: var(--fs-sm);
+  line-height: var(--leading-snug);
+  color: var(--color-ink-800);
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.dialog-btn {
+  padding: var(--space-1-5) var(--space-4);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.dialog-btn:focus-visible {
+  outline: 2px solid var(--color-crimson);
+  outline-offset: 2px;
+}
+
+.dialog-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

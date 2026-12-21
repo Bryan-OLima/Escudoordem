@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import { DiceDrawer } from '../components/DiceDrawer';
 import { PinnedDrawer } from '../components/PinnedDrawer';
 import { SyncModal } from '../components/SyncModal';
@@ -101,6 +102,7 @@ function renderHighlighted(text: string, query: string): ReactNode {
 
 export function ShieldPage() {
   const { user, logout } = useAuth();
+  const { askConfirm, confirmDialog } = useConfirmDialog();
 
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [searchQuery, setSearchQuery] = useState('');
@@ -470,7 +472,7 @@ export function ShieldPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => void logout()}
+                  onClick={() => askConfirm('LOGOUT', logout)}
                   className="btn-zinc-flat inline-flex items-center gap-1 px-2 py-1-5 font-bold"
                   title="Sair da conta"
                 >
@@ -560,7 +562,7 @@ export function ShieldPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => void logout()}
+                  onClick={() => askConfirm('LOGOUT', logout)}
                   className="btn-zinc inline-flex items-center gap-1 px-2-5 py-1-5 font-semibold transition"
                   title="Sair da conta Google"
                 >
@@ -968,7 +970,9 @@ export function ShieldPage() {
                 <span>Salvo automaticamente no navegador</span>
                 <button
                   type="button"
-                  onClick={() => handleNotesChange('')}
+                  onClick={() => {
+                    if (gmNotes.trim()) askConfirm('CLEAR_NOTES', () => handleNotesChange(''));
+                  }}
                   className="hover-crimson font-bold"
                 >
                   Limpar
@@ -1864,7 +1868,7 @@ export function ShieldPage() {
                             </div>
                             <button
                               type="button"
-                              onClick={() => removeCombatant(c.id)}
+                              onClick={() => askConfirm('REMOVE_COMBATANT', () => removeCombatant(c.id), { name: c.name })}
                               className="link-btn-muted p-1"
                               aria-label={`Remover ${c.name}`}
                             >
@@ -1895,8 +1899,11 @@ export function ShieldPage() {
         onRollSkill={handleRollSkill}
         onRollExpr={handleRollExpr}
         onClearHistory={() => {
-          setRollHistory([]);
-          safeSet('op_v13_rolls', []);
+          if (rollHistory.length === 0) return;
+          askConfirm('CLEAR_ROLL_HISTORY', () => {
+            setRollHistory([]);
+            safeSet('op_v13_rolls', []);
+          });
         }}
       />
 
@@ -1920,6 +1927,8 @@ export function ShieldPage() {
       )}
 
       {toastMsg && <div className="toast">{toastMsg}</div>}
+
+      {confirmDialog}
     </div>
   );
 }

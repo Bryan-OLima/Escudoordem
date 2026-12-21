@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Download, LogOut, Shield, Trash2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import { DEFAULT_COMBATANTS, type Combatant, type RollRecord } from '../data/shieldData';
 
 function readStored<T>(key: string, fallback: T): T {
@@ -15,6 +16,7 @@ function readStored<T>(key: string, fallback: T): T {
 
 export function DashboardPage() {
   const { user, logout } = useAuth();
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const [rollHistory, setRollHistory] = useState<RollRecord[]>(() =>
     readStored<RollRecord[]>('op_v13_rolls', []),
   );
@@ -97,7 +99,7 @@ export function DashboardPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => void logout()}
+                  onClick={() => askConfirm('LOGOUT', logout)}
                   className="btn-zinc-flat inline-flex items-center gap-1 px-2 py-1-5 font-bold"
                   title="Sair da conta"
                 >
@@ -130,7 +132,7 @@ export function DashboardPage() {
                 <span className="header-user-name">{displayName}</span>
                 <button
                   type="button"
-                  onClick={() => void logout()}
+                  onClick={() => askConfirm('LOGOUT', logout)}
                   className="btn-zinc inline-flex items-center gap-1 px-2-5 py-1-5 font-semibold transition"
                   title="Sair da conta Google"
                 >
@@ -264,7 +266,7 @@ export function DashboardPage() {
                 {rollHistory.length > 0 && (
                   <button
                     type="button"
-                    onClick={handleClearRolls}
+                    onClick={() => askConfirm('CLEAR_ROLL_HISTORY', handleClearRolls)}
                     className="link-btn-muted inline-flex items-center gap-1 text-10 font-bold"
                   >
                     <Trash2 className="icon-sm" />
@@ -327,6 +329,8 @@ export function DashboardPage() {
       </main>
 
       {feedback && <div className="toast">{feedback}</div>}
+
+      {confirmDialog}
     </div>
   );
 }
