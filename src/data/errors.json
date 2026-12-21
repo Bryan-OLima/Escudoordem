@@ -1,1 +1,7 @@
-{}
+{
+  "AUTH_LOGIN_FAILED": {
+    "code": "AUTH_LOGIN_FAILED",
+    "title": "Não foi possível entrar",
+    "message": "Não foi possível autenticar sua conta Google. Tente novamente em instantes."
+  }
+}
