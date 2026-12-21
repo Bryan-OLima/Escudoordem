@@ -69,7 +69,7 @@ export function DashboardPage() {
   };
 
   return (
-    <div>
+    <div className="app-shell">
       <header className="site-header">
         <div className="container py-3">
           <div className="header-bar">

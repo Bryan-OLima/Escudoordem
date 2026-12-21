@@ -60,3 +60,26 @@
   0% { transform: scale(0.92); opacity: 0.35; }
   100% { transform: scale(1); opacity: 1; }
 }
+
+/* Fundo das telas internas (Escudo e Dashboard): mapa do Medo bem escurecido.
+   Fica fixo atras do conteudo; os cards continuam opacos. Ajuste a intensidade em --map-scrim. */
+.app-shell {
+  --map-scrim: 0.62;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+}
+
+.app-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse at center, rgb(var(--rgb-header) / calc(var(--map-scrim) - 0.2)) 0%, rgb(var(--rgb-header) / var(--map-scrim)) 100%),
+    url('../src/assets/images/ordem_medo_map_bg.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

@@ -28,7 +28,7 @@ export function LoginPage() {
     <section className="book-stage" aria-label="Acesso ao Escudo do Mestre">
       <div className="book-stage-bg" aria-hidden="true">
         <img
-          src="/src/assets/images/ordem_medo_map_bg_1797607855737.jpg"
+          src="/src/assets/images/ordem_medo_map_bg.webp"
           alt=""
           className="book-stage-map"
           referrerPolicy="no-referrer"

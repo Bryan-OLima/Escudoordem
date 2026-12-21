@@ -411,7 +411,7 @@ export function ShieldPage() {
   const effectiveTurnIndex = combatants.length > 0 && turnIndex < combatants.length ? turnIndex : 0;
 
   return (
-    <div>
+    <div className="app-shell">
       {/* Top Dark Frame Header */}
       <header className="site-header">
         <div className="container py-3">
