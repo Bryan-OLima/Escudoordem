@@ -1,34 +1,22 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
-  Activity,
-  BookOpen,
-  Brain,
   Cloud,
-  Columns4,
-  Crosshair,
   Dices,
-  LayoutDashboard,
-  LogOut,
-  Pin,
   Plus,
   Search,
-  Swords,
   Trash2,
-  Users,
-  X,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { UnofficialNotice } from '../components/UnofficialNotice';
 import { useAuth } from '../contexts/AuthContext';
 import { useMesa } from '../contexts/MesaContext';
 import { MESA_LIMITS } from '../firebase/mesaRepository';
-import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import { PinButton } from '../components/PinButton';
 import { ToastView, useToast } from '../contexts/ToastContext';
 import { usePins } from '../hooks/usePins';
 import { renderHighlighted } from '../utils/highlight';
-import { HeaderMenu } from '../components/HeaderMenu';
+import { ShieldHeader } from './shield/ShieldHeader';
+import type { TabId } from './shield/types';
 import { DiceDrawer } from '../components/DiceDrawer';
 import { PinnedDrawer } from '../components/PinnedDrawer';
 import { SyncModal } from '../components/SyncModal';
@@ -55,7 +43,6 @@ import {
   type RollRecord,
 } from '../data/shieldData';
 
-type TabId = 'overview' | 'acoes' | 'equipamentos' | 'condicoes' | 'sanidade' | 'pericias' | 'rastreador';
 type WeaponFilter = 'Todas' | 'Simples' | 'Tática' | 'Pesada';
 type SkillAttrFilter = 'ALL' | 'AGI' | 'FOR' | 'INT' | 'PRE' | 'VIG';
 
@@ -76,7 +63,7 @@ function rollDie(sides: number): number {
 }
 
 export function ShieldPage() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const { askConfirm, confirmDialog } = useConfirmDialog();
 
   const [activeTab, setActiveTab] = useState<TabId>('overview');
@@ -116,7 +103,6 @@ export function ShieldPage() {
 
   const [openDrawer, setOpenDrawer] = useState<'none' | 'dice' | 'pin'>('none');
   const [syncModalOpen, setSyncModalOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
 
   // Formulário de novo combatente
   const [cName, setCName] = useState('');
@@ -127,9 +113,6 @@ export function ShieldPage() {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (searchOpen) searchInputRef.current?.focus();
-  }, [searchOpen]);
   const notesTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -342,236 +325,16 @@ export function ShieldPage() {
 
   return (
     <div className="app-shell">
-      {/* Top Dark Frame Header */}
-      <header className="site-header">
-        <div className="container py-3">
-          <div className="header-bar">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2-5 min-w-0">
-                <div className="logo-mark">
-                  <img src={logoUrl} alt="Logo Terminal da Ordem" className="logo-mark-img" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h1 className="site-title">Terminal da Ordem</h1>
-                    <span className="version-badge header-version">v1.3</span>
-                  </div>
-                  <p className="header-tagline truncate text-11 text-zinc-400">
-                    Escudo do Mestre • Ordem Paranormal RPG
-                  </p>
-                </div>
-              </div>
-
-              <div className="header-actions-mobile">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (searchOpen) setSearchQuery('');
-                    setSearchOpen((v) => !v);
-                  }}
-                  className="btn-zinc-flat"
-                  aria-label={searchOpen ? 'Fechar busca' : 'Abrir busca'}
-                  aria-expanded={searchOpen}
-                >
-                  {searchOpen ? <X className="icon-md" /> : <Search className="icon-md" />}
-                </button>
-                <HeaderMenu
-                  user={{
-                    name: user?.displayName || user?.email || 'Mestre',
-                    photoUrl: user?.photoURL,
-                    initial: (user?.displayName || user?.email || 'M').charAt(0).toUpperCase(),
-                    to: '/dashboard',
-                  }}
-                  items={[
-                    {
-                      id: 'dice',
-                      label: 'Rolador de Dados',
-                      icon: <Dices className="icon-md" />,
-                      onClick: () => setOpenDrawer('dice'),
-                    },
-                    {
-                      id: 'pin',
-                      label: 'Regras Fixadas',
-                      icon: <Pin className="icon-md" />,
-                      badge: String(pinnedIds.length),
-                      onClick: () => setOpenDrawer('pin'),
-                    },
-                    {
-                      id: 'dashboard',
-                      label: 'Dashboard do Mestre',
-                      icon: <LayoutDashboard className="icon-md" />,
-                      to: '/dashboard',
-                    },
-                    {
-                      id: 'logout',
-                      label: 'Sair da conta',
-                      icon: <LogOut className="icon-md" />,
-                      tone: 'danger',
-                      onClick: () => askConfirm('LOGOUT', logoutAndSave),
-                    },
-                  ]}
-                />
-              </div>
-            </div>
-
-            {/* Global Search Bar */}
-            <div className={`search-box ${searchOpen || searchQuery ? '' : 'search-box--collapsed'}`}>
-              <Search className="icon-md pointer-events-none absolute left-3 top-half translate-y-center text-ink-700" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                autoComplete="off"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Pesquisar ações, condições, sanidade 1d20, DT, ajuda, armas... (Ctrl+K)"
-                className="search-input"
-              />
-              <div className="absolute right-2-5 top-half translate-y-center flex items-center gap-1-5">
-                {searchQuery && (
-                  <button
-                    type="button"
-                    title="Limpar busca"
-                    onClick={() => {
-                      setSearchQuery('');
-                      searchInputRef.current?.focus();
-                    }}
-                    className="icon-btn-muted p-1"
-                  >
-                    <X className="icon-sm" />
-                  </button>
-                )}
-                <kbd className="kbd-hint">Ctrl+K</kbd>
-              </div>
-            </div>
-
-            {/* Right Quick Actions */}
-            <div className="header-actions-desktop">
-              <button
-                type="button"
-                onClick={() => setOpenDrawer('dice')}
-                className="btn-paper inline-flex items-center gap-1-5 px-3 py-1-5 transition"
-              >
-                <Dices className="icon-md text-crimson" />
-                <span>Rolador</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpenDrawer('pin')}
-                className="btn-zinc inline-flex items-center gap-1-5 px-3 py-1-5 font-semibold transition"
-              >
-                <Pin className="icon-md text-yellow-300" />
-                <span>Fixados ({pinnedIds.length})</span>
-              </button>
-              {/* Link de Sync mantido comentado para uso futuro
-              <button
-                type="button"
-                onClick={() => setSyncModalOpen(true)}
-                className="btn-zinc inline-flex items-center gap-1-5 px-3 py-1-5 font-semibold transition"
-                title="Sincronizar mesa.json com GitHub"
-              >
-                <Cloud className="icon-md text-yellow-300" />
-                <span>Sync</span>
-              </button>
-              */}
-              <div className="header-user-bar">
-                <Link
-                  to="/dashboard"
-                  className="header-user-link"
-                  title="Abrir Dashboard do Mestre"
-                >
-                  {user?.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt={user.displayName ? `Foto de ${user.displayName}` : 'Foto do usuário'}
-                      className="header-user-avatar"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <span className="header-user-avatar-fallback" aria-hidden="true">
-                      {(user?.displayName || user?.email || 'M').charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                  <span className="header-user-name">{user?.displayName || user?.email || 'Mestre'}</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => askConfirm('LOGOUT', logoutAndSave)}
-                  className="btn-zinc inline-flex items-center gap-1 px-2-5 py-1-5 font-semibold transition"
-                  title="Sair da conta Google"
-                >
-                  <LogOut className="icon-sm" />
-                  <span>Sair</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Navigation Tabs */}
-          <div className="tabs-fade mt-3">
-          <nav
-            className="scrollbar-thin flex items-center gap-1-5 overflow-x-auto pb-0-5"
-            aria-label="Painéis do escudo"
-          >
-            <button
-              type="button"
-              onClick={() => switchTab('overview')}
-              className={`tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
-            >
-              <Columns4 className="icon-sm" />
-              <span>Escudo (4 Painéis)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => switchTab('acoes')}
-              className={`tab-btn ${activeTab === 'acoes' ? 'active' : ''}`}
-            >
-              <Swords className="icon-sm" />
-              <span>Ações &amp; Situações</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => switchTab('equipamentos')}
-              className={`tab-btn ${activeTab === 'equipamentos' ? 'active' : ''}`}
-            >
-              <Crosshair className="icon-sm" />
-              <span>Equipamentos</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => switchTab('condicoes')}
-              className={`tab-btn ${activeTab === 'condicoes' ? 'active' : ''}`}
-            >
-              <Activity className="icon-sm" />
-              <span>Condições</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => switchTab('sanidade')}
-              className={`tab-btn ${activeTab === 'sanidade' ? 'active' : ''}`}
-            >
-              <Brain className="icon-sm" />
-              <span>Sanidade</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => switchTab('pericias')}
-              className={`tab-btn ${activeTab === 'pericias' ? 'active' : ''}`}
-            >
-              <BookOpen className="icon-sm" />
-              <span>Perícias &amp; DT</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => switchTab('rastreador')}
-              className={`tab-btn ${activeTab === 'rastreador' ? 'active' : ''}`}
-            >
-              <Users className="icon-sm" />
-              <span>Rastreador</span>
-            </button>
-          </nav>
-          </div>
-        </div>
-      </header>
+      <ShieldHeader
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+        searchInputRef={searchInputRef}
+        pinnedCount={pinnedIds.length}
+        activeTab={activeTab}
+        onSwitchTab={switchTab}
+        onOpenDrawer={setOpenDrawer}
+        onLogout={() => askConfirm('LOGOUT', logoutAndSave)}
+      />
 
       <main className="container py-5 pb-16">
         {/* Global Search Results */}
