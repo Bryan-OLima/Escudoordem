@@ -42,7 +42,7 @@ mesa/
     ├── data/             # shieldData.ts, dialogs.json, errors.json (vazio, em espera)
     ├── firebase/         # config.ts
     ├── hooks/            # useConfirmDialog
-    ├── pages/            # LoginPage, ShieldPage, DashboardPage
+    ├── pages/            # LoginPage, DashboardPage, shield/ (ShieldPage, ShieldHeader, tabs/, hooks/)
     └── routes/           # ProtectedRoute, PublicOnlyRoute
 ```
 
