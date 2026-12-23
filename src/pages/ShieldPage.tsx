@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   Activity,
   BookOpen,
@@ -24,6 +24,10 @@ import { useMesa } from '../contexts/MesaContext';
 import { MESA_LIMITS } from '../firebase/mesaRepository';
 import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
+import { PinButton } from '../components/PinButton';
+import { ToastView, useToast } from '../contexts/ToastContext';
+import { usePins } from '../hooks/usePins';
+import { renderHighlighted } from '../utils/highlight';
 import { HeaderMenu } from '../components/HeaderMenu';
 import { DiceDrawer } from '../components/DiceDrawer';
 import { PinnedDrawer } from '../components/PinnedDrawer';
@@ -71,22 +75,6 @@ function rollDie(sides: number): number {
   return Math.floor(Math.random() * sides) + 1;
 }
 
-function renderHighlighted(text: string, query: string): ReactNode {
-  const trimmed = query.trim();
-  if (!trimmed) return text;
-  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
-  return parts.map((part, idx) =>
-    part.toLowerCase() === trimmed.toLowerCase() ? (
-      <mark key={idx} className="highlight-mark">
-        {part}
-      </mark>
-    ) : (
-      part
-    ),
-  );
-}
-
 export function ShieldPage() {
   const { user, logout } = useAuth();
   const { askConfirm, confirmDialog } = useConfirmDialog();
@@ -104,14 +92,14 @@ export function ShieldPage() {
     setNotes,
     combatants,
     updateCombatants,
-    pinnedIds,
-    updatePinned,
     rollHistory,
     updateRolls,
     applyData,
     flush,
     saveState,
   } = useMesa();
+  const { showToast } = useToast();
+  const { pinnedIds, togglePin } = usePins();
   const logoutAndSave = async () => {
     await flush();
     await logout();
@@ -129,7 +117,6 @@ export function ShieldPage() {
   const [openDrawer, setOpenDrawer] = useState<'none' | 'dice' | 'pin'>('none');
   const [syncModalOpen, setSyncModalOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Formulário de novo combatente
   const [cName, setCName] = useState('');
@@ -143,14 +130,7 @@ export function ShieldPage() {
   useEffect(() => {
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
-  const toastTimerRef = useRef<number | null>(null);
   const notesTimerRef = useRef<number | null>(null);
-
-  const showToast = useCallback((msg: string) => {
-    setToastMsg(msg);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2000);
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -176,27 +156,6 @@ export function ShieldPage() {
   const switchTab = (tab: TabId) => {
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const togglePin = (id: string) => {
-    const exists = pinnedIds.includes(id);
-    updatePinned((prev) => (exists ? prev.filter((x) => x !== id) : [...prev, id]));
-    showToast(exists ? 'Removido dos fixados' : 'Regra fixada');
-  };
-
-  const renderPinButton = (id: string) => {
-    const pinned = pinnedIds.includes(id);
-    return (
-      <button
-        type="button"
-        onClick={() => togglePin(id)}
-        className={`pin-btn ${pinned ? 'pin-btn--on' : 'pin-btn--off'}`}
-        title={pinned ? 'Desafixar' : 'Fixar'}
-        aria-label={pinned ? 'Desafixar regra' : 'Fixar regra'}
-      >
-        <Pin className="icon-sm" />
-      </button>
-    );
   };
 
   const recordRoll = (label: string, total: number, detail: string) => {
@@ -656,7 +615,7 @@ export function ShieldPage() {
                             {renderHighlighted(m.title, searchQuery)}
                           </h4>
                         </div>
-                        {renderPinButton(m.id)}
+                        <PinButton id={m.id} />
                       </div>
                       <p className="mt-1 text-11 text-ink-800">
                         {renderHighlighted(m.text, searchQuery)}
@@ -980,7 +939,7 @@ export function ShieldPage() {
                         </span>
                         <h4 className="card-title mt-1">{a.name}</h4>
                       </div>
-                      {renderPinButton(a.id)}
+                      <PinButton id={a.id} />
                     </div>
                     <p className="card-text mt-1-5 leading-snug">{a.text}</p>
                   </div>
@@ -1038,7 +997,7 @@ export function ShieldPage() {
                   <div key={s.id} className="shield-card card">
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="card-title-accent">{s.name}</h4>
-                      {renderPinButton(s.id)}
+                      <PinButton id={s.id} />
                     </div>
                     <p className="card-text mt-1 leading-snug">{s.text}</p>
                   </div>
@@ -1053,7 +1012,7 @@ export function ShieldPage() {
                   <div key={m.id} className="shield-card card">
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="card-title">{m.name}</h4>
-                      {renderPinButton(m.id)}
+                      <PinButton id={m.id} />
                     </div>
                     <p className="card-text mt-1 leading-snug">{m.text}</p>
                   </div>
@@ -1076,7 +1035,7 @@ export function ShieldPage() {
                         <h4 className="card-title">{i.name}</h4>
                         <span className="text-10 font-bold text-crimson">{i.tag}</span>
                       </div>
-                      {renderPinButton(i.id)}
+                      <PinButton id={i.id} />
                     </div>
                     <p className="card-text mt-1 leading-snug">{i.text}</p>
                   </div>
@@ -1096,7 +1055,7 @@ export function ShieldPage() {
                   <div key={e.id} className="shield-card card">
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="card-title">{e.name}</h4>
-                      {renderPinButton(e.id)}
+                      <PinButton id={e.id} />
                     </div>
                     <p className="card-text mt-1 leading-snug">{e.text}</p>
                   </div>
@@ -1309,7 +1268,7 @@ export function ShieldPage() {
                         </h3>
                         <span className="text-10 font-semibold text-ink-600">{c.type}</span>
                       </div>
-                      {renderPinButton(c.id)}
+                      <PinButton id={c.id} />
                     </div>
                     <p className="card-text mt-1-5 leading-snug">{c.text}</p>
                   </article>
@@ -1910,7 +1869,7 @@ export function ShieldPage() {
         <div className="drawer-backdrop" onClick={() => setOpenDrawer('none')} />
       )}
 
-      {toastMsg && <div className="toast">{toastMsg}</div>}
+      <ToastView />
 
       {confirmDialog}
     </div>
