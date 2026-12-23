@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Cloud,
   Dices,
-  Plus,
   Search,
-  Trash2,
 } from 'lucide-react';
 import { UnofficialNotice } from '../components/UnofficialNotice';
 import { useAuth } from '../contexts/AuthContext';
@@ -22,6 +20,8 @@ import { CondicoesTab } from './shield/tabs/CondicoesTab';
 import { EquipamentosTab } from './shield/tabs/EquipamentosTab';
 import { PericiasTab } from './shield/tabs/PericiasTab';
 import { SanidadeTab } from './shield/tabs/SanidadeTab';
+import { RastreadorTab } from './shield/tabs/RastreadorTab';
+import { useTracker } from './shield/hooks/useTracker';
 import { useDiceRoller } from './shield/hooks/useDiceRoller';
 import { DiceDrawer } from '../components/DiceDrawer';
 import { PinnedDrawer } from '../components/PinnedDrawer';
@@ -30,7 +30,6 @@ import {
   CONDITIONS,
   SEARCH_INDEX,
   SKILLS,
-  TRACKER_CONDITIONS,
   WEAPONS,
   type Combatant,
   type MesaPayload,
@@ -73,13 +72,12 @@ export function ShieldPage() {
   } = useMesa();
   const { showToast } = useToast();
   const { lastRoll, rollPulseKey, recordRoll, handleRollSkill, handleRollExpr } = useDiceRoller();
+  const { turnIndex, setTurnIndex, round, setRound, ...tracker } = useTracker();
   const { pinnedIds, togglePin } = usePins();
   const logoutAndSave = async () => {
     await flush();
     await logout();
   };
-  const [turnIndex, setTurnIndex] = useState(0);
-  const [round, setRound] = useState(1);
   const [notesSavedVisible, setNotesSavedVisible] = useState(false);
 
   const [insanityResult, setInsanityResult] = useState<string | null>(null);
@@ -90,11 +88,6 @@ export function ShieldPage() {
   const [syncModalOpen, setSyncModalOpen] = useState(false);
 
   // Formulário de novo combatente
-  const [cName, setCName] = useState('');
-  const [cInit, setCInit] = useState('15');
-  const [cHp, setCHp] = useState('45');
-  const [cPe, setCPe] = useState('10');
-  const [cSan, setCSan] = useState('20');
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -131,97 +124,6 @@ export function ShieldPage() {
     setNotesSavedVisible(true);
     if (notesTimerRef.current) window.clearTimeout(notesTimerRef.current);
     notesTimerRef.current = window.setTimeout(() => setNotesSavedVisible(false), 1100);
-  };
-
-  const handleAddCombatant = (e: FormEvent) => {
-    e.preventDefault();
-    const trimmed = cName.trim();
-    if (!trimmed) return;
-    const hp = Math.max(1, Number(cHp) || 1);
-    const pe = Math.max(0, Number(cPe) || 0);
-    const san = Math.max(0, Number(cSan) || 0);
-    updateCombatants((prev) => [
-      ...prev,
-      {
-        id: `c-${Date.now()}`,
-        name: trimmed,
-        init: Number(cInit) || 0,
-        hp,
-        hpMax: hp,
-        pe,
-        peMax: pe,
-        san,
-        sanMax: san,
-        conditions: [],
-      },
-    ]);
-    setCName('');
-    setCInit('15');
-    setCHp('45');
-    setCPe('10');
-    setCSan('20');
-  };
-
-  const adjustStat = (id: string, field: 'hp' | 'pe' | 'san', delta: number) => {
-    updateCombatants((prev) =>
-      prev.map((c) => {
-        if (c.id !== id) return c;
-        const maxField = `${field}Max` as 'hpMax' | 'peMax' | 'sanMax';
-        const cap = c[maxField] || 999;
-        return { ...c, [field]: Math.max(0, Math.min(cap, c[field] + delta)) };
-      }),
-    );
-  };
-
-  const addConditionToCombatant = (id: string, condition: string) => {
-    if (!condition) return;
-    updateCombatants((prev) =>
-      prev.map((c) =>
-        c.id === id && !c.conditions.includes(condition)
-          ? { ...c, conditions: [...c.conditions, condition] }
-          : c,
-      ),
-    );
-  };
-
-  const removeConditionFromCombatant = (id: string, condition: string) => {
-    updateCombatants((prev) =>
-      prev.map((c) =>
-        c.id === id ? { ...c, conditions: c.conditions.filter((x) => x !== condition) } : c,
-      ),
-    );
-  };
-
-  const removeCombatant = (id: string) => {
-    updateCombatants((prev) => prev.filter((c) => c.id !== id));
-  };
-
-  const handleNextTurn = () => {
-    if (!combatants.length) return;
-    setTurnIndex((prev) => {
-      if (prev + 1 >= combatants.length) {
-        setRound((r) => r + 1);
-        return 0;
-      }
-      return prev + 1;
-    });
-  };
-
-  const handlePrevTurn = () => {
-    if (!combatants.length) return;
-    setTurnIndex((prev) => {
-      if (prev - 1 < 0) {
-        setRound((r) => Math.max(1, r - 1));
-        return combatants.length - 1;
-      }
-      return prev - 1;
-    });
-  };
-
-  const handleSortInit = () => {
-    updateCombatants((prev) => [...prev].sort((a, b) => b.init - a.init));
-    setTurnIndex(0);
-    showToast('Iniciativa ordenada');
   };
 
   const collectPayload = (): MesaPayload => ({
@@ -271,7 +173,6 @@ export function ShieldPage() {
     });
   }, [skillAttr, trainedOnly]);
 
-  const effectiveTurnIndex = combatants.length > 0 && turnIndex < combatants.length ? turnIndex : 0;
 
   return (
     <div className="app-shell">
@@ -657,256 +558,7 @@ export function ShieldPage() {
 
         {activeTab === 'pericias' && <PericiasTab skillAttr={skillAttr} setSkillAttr={setSkillAttr} trainedOnly={trainedOnly} setTrainedOnly={setTrainedOnly} filteredSkills={filteredSkills} />}
 
-        {/* TAB 7: RASTREADOR DE MESA */}
-        {activeTab === 'rastreador' && (
-          <section className="space-y-4">
-            <div className="shield-panel panel-responsive">
-              <div className="shield-heading heading-split gap-3 pb-2 mb-4">
-                <h2 className="title-xl">Rastreador de Mesa</h2>
-                <div className="flex flex-wrap items-center gap-2 font-sans mb-1">
-                  <div className="round-badge inline-flex items-center gap-1-5">
-                    <span>Rodada</span>
-                    <span className="font-mono text-crimson text-sm">{round}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handlePrevTurn}
-                    className="btn-light-thin px-2-5 py-1"
-                  >
-                    ← Ant.
-                  </button>
-                  <button type="button" onClick={handleNextTurn} className="btn-dark px-3 py-1">
-                    Próximo Turno →
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSortInit}
-                    className="btn-light-thin px-2-5 py-1"
-                  >
-                    Ordenar
-                  </button>
-                </div>
-              </div>
-
-              <form onSubmit={handleAddCombatant} className="shield-card combatant-form card mb-4">
-                <div className="col-lg-2">
-                  <label className="field-label" htmlFor="cName">Agente / Criatura</label>
-                  <input
-                    id="cName"
-                    required
-                    type="text"
-                    value={cName}
-                    onChange={(e) => setCName(e.target.value)}
-                    placeholder="Ex.: Arthur ou Zumbi de Sangue"
-                    className="field w-full text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="field-label" htmlFor="cInit">Iniciativa</label>
-                  <input
-                    id="cInit"
-                    type="number"
-                    value={cInit}
-                    onChange={(e) => setCInit(e.target.value)}
-                    className="field w-full font-mono text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="field-label" htmlFor="cHp">PV Máx</label>
-                  <input
-                    id="cHp"
-                    type="number"
-                    min={1}
-                    value={cHp}
-                    onChange={(e) => setCHp(e.target.value)}
-                    className="field w-full font-mono text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="field-label" htmlFor="cPe">PE Máx</label>
-                  <input
-                    id="cPe"
-                    type="number"
-                    min={0}
-                    value={cPe}
-                    onChange={(e) => setCPe(e.target.value)}
-                    className="field w-full font-mono text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="field-label" htmlFor="cSan">SAN Máx</label>
-                  <input
-                    id="cSan"
-                    type="number"
-                    min={0}
-                    value={cSan}
-                    onChange={(e) => setCSan(e.target.value)}
-                    className="field w-full font-mono text-xs"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="btn-crimson inline-flex items-center justify-center gap-1 px-3 py-1-5"
-                >
-                  <Plus className="icon-md" />
-                  <span>Adicionar</span>
-                </button>
-              </form>
-
-              <div className="space-y-2-5">
-                {combatants.length === 0 ? (
-                  <div className="shield-card p-6 text-center text-xs text-ink-600">
-                    Nenhum combatente na cena.
-                  </div>
-                ) : (
-                  combatants.map((c, idx) => {
-                    const active = idx === effectiveTurnIndex;
-                    const pct =
-                      c.hpMax > 0 ? Math.max(0, Math.min(100, (c.hp / c.hpMax) * 100)) : 0;
-                    const fillClass =
-                      pct > 50 ? 'hp-fill--ok' : pct > 25 ? 'hp-fill--warn' : 'hp-fill--low';
-                    return (
-                      <div
-                        key={c.id}
-                        className={`shield-card card ${active ? 'card--active' : ''}`}
-                      >
-                        <div className="combatant-row">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className={`init-box ${active ? 'init-box--active' : ''}`}>
-                              <span className="text-8 uppercase leading-none opacity-80">INI</span>
-                              <span className="font-mono text-sm font-bold">{c.init}</span>
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-extrabold text-sm text-ink-950 truncate">
-                                  {c.name}
-                                </span>
-                                {active && <span className="badge-turn">Turno</span>}
-                              </div>
-                              <div className="mt-1 flex flex-wrap gap-1">
-                                {c.conditions.map((cd) => (
-                                  <button
-                                    key={cd}
-                                    type="button"
-                                    onClick={() => removeConditionFromCombatant(c.id, cd)}
-                                    className="cond-chip"
-                                  >
-                                    {cd} ×
-                                  </button>
-                                ))}
-                                <select
-                                  value=""
-                                  onChange={(e) => addConditionToCombatant(c.id, e.target.value)}
-                                  className="add-cond-select"
-                                >
-                                  <option value="">+ condição</option>
-                                  {TRACKER_CONDITIONS.map((opt) => (
-                                    <option key={opt} value={opt}>
-                                      {opt}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <div className="stat-box flex items-center gap-1">
-                              <span className="font-bold text-crimson">PV</span>
-                              <button
-                                type="button"
-                                onClick={() => adjustStat(c.id, 'hp', -5)}
-                                className="stepper-minus"
-                              >
-                                -5
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => adjustStat(c.id, 'hp', -1)}
-                                className="stepper-minus"
-                              >
-                                -1
-                              </button>
-                              <span className="font-mono font-bold w-11 text-center">
-                                {c.hp}/{c.hpMax}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => adjustStat(c.id, 'hp', 1)}
-                                className="stepper-plus"
-                              >
-                                +1
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => adjustStat(c.id, 'hp', 5)}
-                                className="stepper-plus"
-                              >
-                                +5
-                              </button>
-                            </div>
-                            <div className="stat-box flex items-center gap-1">
-                              <span className="font-bold text-ink-800">PE</span>
-                              <button
-                                type="button"
-                                onClick={() => adjustStat(c.id, 'pe', -1)}
-                                className="stepper-neutral"
-                              >
-                                -
-                              </button>
-                              <span className="font-mono font-bold w-9 text-center">
-                                {c.pe}/{c.peMax}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => adjustStat(c.id, 'pe', 1)}
-                                className="stepper-neutral"
-                              >
-                                +
-                              </button>
-                            </div>
-                            <div className="stat-box flex items-center gap-1">
-                              <span className="font-bold text-purple-800">SAN</span>
-                              <button
-                                type="button"
-                                onClick={() => adjustStat(c.id, 'san', -1)}
-                                className="stepper-neutral"
-                              >
-                                -
-                              </button>
-                              <span className="font-mono font-bold w-9 text-center">
-                                {c.san}/{c.sanMax}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => adjustStat(c.id, 'san', 1)}
-                                className="stepper-neutral"
-                              >
-                                +
-                              </button>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => askConfirm('REMOVE_COMBATANT', () => removeCombatant(c.id), { name: c.name })}
-                              className="link-btn-muted p-1"
-                              aria-label={`Remover ${c.name}`}
-                            >
-                              <Trash2 className="icon-md" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="hp-track mt-2">
-                          <div className={`hp-fill ${fillClass}`} style={{ width: `${pct}%` }} />
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-          </section>
-        )}
+        {activeTab === 'rastreador' && <RastreadorTab {...tracker} round={round} askConfirm={askConfirm} />}
       </main>
 
       <UnofficialNotice />
