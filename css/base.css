@@ -245,6 +245,12 @@ video {
 }
 
 /* ---- Estilos globais da pagina ---- */
+/* Nunca rolar na horizontal (clip nao cria container de rolagem, entao nao afeta fixed/sticky) */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

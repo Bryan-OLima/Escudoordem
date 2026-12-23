@@ -932,6 +932,7 @@
 .card-grid {
   gap: var(--space-3);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 40rem) {
@@ -949,6 +950,7 @@
 .grid-2-lg {
   gap: var(--space-4);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 64rem) {
@@ -960,6 +962,7 @@
 .grid-3-lg {
   gap: var(--space-4);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 64rem) {
@@ -971,6 +974,7 @@
 .grid-3-sm {
   gap: var(--space-3);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 40rem) {
@@ -982,6 +986,7 @@
 .shield-grid {
   gap: var(--space-4);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
 }
 
@@ -1033,6 +1038,7 @@
 .combatant-form {
   gap: var(--space-2);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: flex-end;
 }
 
@@ -1059,7 +1065,7 @@
   padding: var(--space-5);
   right: 0;
   box-shadow: var(--shadow-2xl);
-  transition-property: transform;
+  transition-property: transform, visibility;
   transition-timing-function: var(--ease);
   transition-duration: var(--duration-fast);
   width: 100%;
@@ -1071,6 +1077,8 @@
 
 .drawer--closed {
   transform: translateX(100%);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .drawer-backdrop {
