@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { DisclaimerDialog } from '../components/DisclaimerDialog';
 import { useAuth } from '../contexts/AuthContext';
 
 export function ProtectedRoute() {
@@ -21,5 +22,10 @@ export function ProtectedRoute() {
     return <Navigate to="/login" replace />;
   }
 
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <DisclaimerDialog />
+    </>
+  );
 }

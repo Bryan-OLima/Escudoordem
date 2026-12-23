@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { UnofficialNotice } from '../components/UnofficialNotice';
 import { useAuth } from '../contexts/AuthContext';
 import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
@@ -1901,6 +1902,8 @@ export function ShieldPage() {
           </section>
         )}
       </main>
+
+      <UnofficialNotice />
 
       <DiceDrawer
         open={openDrawer === 'dice'}

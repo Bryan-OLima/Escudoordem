@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Download, LogOut, Shield, Trash2 } from 'lucide-react';
 import { HeaderMenu } from '../components/HeaderMenu';
+import { UnofficialNotice } from '../components/UnofficialNotice';
 import { useAuth } from '../contexts/AuthContext';
 import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
@@ -332,6 +333,8 @@ export function DashboardPage() {
           </section>
         </div>
       </main>
+
+      <UnofficialNotice />
 
       {feedback && <div className="toast">{feedback}</div>}
 

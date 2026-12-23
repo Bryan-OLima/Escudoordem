@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { UnofficialNotice } from '../components/UnofficialNotice';
 import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 
 export function LoginPage() {
@@ -120,6 +121,7 @@ export function LoginPage() {
               </div>
             </div>
           )}
+          <UnofficialNotice variant="sheet" />
         </div>
 
         <footer className="book-folio">

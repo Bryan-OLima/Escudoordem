@@ -70,3 +70,25 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.disclaimer-paragraph + .disclaimer-paragraph {
+  margin-top: var(--space-3);
+}
+
+/* ---- Aviso fixo de projeto nao oficial ---- */
+.unofficial-note {
+  font-size: var(--fs-10);
+  line-height: var(--leading-snug);
+  text-align: center;
+}
+
+.unofficial-note--page {
+  padding: var(--space-4) var(--space-3) var(--space-8);
+  color: var(--color-zinc-400);
+}
+
+.unofficial-note--sheet {
+  margin-top: var(--space-5);
+  color: var(--color-ink-600);
+  font-style: italic;
+}
