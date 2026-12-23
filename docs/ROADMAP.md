@@ -4,6 +4,10 @@ Planejamento evolutivo de telas e funcionalidades do projeto.
 
 ## Próximas Entregas (Planejado)
 
+- [ ] **Cloud Firestore**
+  - Persistir na nuvem os dados hoje em `localStorage` (anotações, fixados, combatentes, histórico de rolagens).
+- [ ] **Chaves via `.env`**
+  - Fazer `src/firebase/config.ts` ler `import.meta.env.VITE_FIREBASE_*` para tirar as chaves do repositório.
 - [ ] **Telas de loading**
   - Criar estados e telas de carregamento dedicados e alinhados à identidade visual de Ordem Paranormal (verificação de sessão, transição de rotas e carregamentos futuros de dados).
 - [ ] **Tela de despedida (tchau) ao deslogar**
@@ -25,6 +29,8 @@ Planejamento evolutivo de telas e funcionalidades do projeto.
 
 ## Concluído
 
+- [x] Marca Terminal da Ordem (logo, favicons, títulos) e fundo de mapa no Escudo e no Dashboard
+- [x] `Dialog` e `ConfirmDialog` genéricos com textos em `dialogs.json`
 - [x] Migração da aplicação para React + TypeScript + Vite reaproveitando todos os CSS originais
 - [x] Autenticação com Google via Firebase Auth e proteção de rotas (`ProtectedRoute` / `PublicOnlyRoute`)
 - [x] Tela de login editorial com fundo temático baseado no Medo

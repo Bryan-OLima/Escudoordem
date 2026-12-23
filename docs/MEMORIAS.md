@@ -21,6 +21,12 @@ Este documento reúne o contexto vivo do projeto para manter continuidade entre 
    - Botões de **Sync** foram mantidos **comentados** no cabeçalho (desktop e mobile), sem exclusão do modal ou da lógica, para possível uso futuro.
    - Arquivo `src/data/errors.json` foi criado **vazio (`{}`)** para futura normalização de erros, ainda sem vínculo no código.
 
+7. **Identidade e Diálogos (dez/2026):**
+   - Marca **Terminal da Ordem** aplicada com logo, favicons e títulos atualizados.
+   - Fundo de mapa nas páginas do Escudo e do Dashboard (imagem em WebP).
+   - `Dialog` e `ConfirmDialog` genéricos, com textos centralizados em `src/data/dialogs.json`.
+8. **Pendências conhecidas:** o Firestore será adicionado em breve. O `.env` existe, mas o código ainda usa as chaves fixas em `src/firebase/config.ts` (uso futuro, para tirar as chaves do repositório).
+
 ## Documentos Relacionados
 - [Roadmap do Produto](./ROADMAP.md)
 - [Decisões de Arquitetura](./ARQUITETURA.md)
