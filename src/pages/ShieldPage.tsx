@@ -7,6 +7,7 @@ import {
   Columns4,
   Crosshair,
   Dices,
+  LayoutDashboard,
   LogOut,
   Pin,
   Plus,
@@ -20,6 +21,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
+import { HeaderMenu } from '../components/HeaderMenu';
 import { DiceDrawer } from '../components/DiceDrawer';
 import { PinnedDrawer } from '../components/PinnedDrawer';
 import { SyncModal } from '../components/SyncModal';
@@ -130,6 +132,7 @@ export function ShieldPage() {
 
   const [openDrawer, setOpenDrawer] = useState<'none' | 'dice' | 'pin'>('none');
   const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Formulário de novo combatente
@@ -140,6 +143,10 @@ export function ShieldPage() {
   const [cSan, setCSan] = useState('20');
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchOpen) searchInputRef.current?.focus();
+  }, [searchOpen]);
   const toastTimerRef = useRef<number | null>(null);
   const notesTimerRef = useRef<number | null>(null);
 
@@ -424,65 +431,68 @@ export function ShieldPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h1 className="site-title">Terminal da Ordem</h1>
-                    <span className="version-badge">v1.3</span>
+                    <span className="version-badge header-version">v1.3</span>
                   </div>
-                  <p className="truncate text-11 text-zinc-400">
+                  <p className="header-tagline truncate text-11 text-zinc-400">
                     Escudo do Mestre • Ordem Paranormal RPG
                   </p>
                 </div>
               </div>
 
               <div className="header-actions-mobile">
-                {/* Link de Sync mantido comentado para uso futuro
                 <button
                   type="button"
-                  onClick={() => setSyncModalOpen(true)}
-                  className="btn-zinc-flat inline-flex items-center gap-1 px-2 py-1-5 font-bold"
-                  title="Sync GitHub"
+                  onClick={() => {
+                    if (searchOpen) setSearchQuery('');
+                    setSearchOpen((v) => !v);
+                  }}
+                  className="btn-zinc-flat"
+                  aria-label={searchOpen ? 'Fechar busca' : 'Abrir busca'}
+                  aria-expanded={searchOpen}
                 >
-                  <Cloud className="icon-md text-yellow-300" />
+                  {searchOpen ? <X className="icon-md" /> : <Search className="icon-md" />}
                 </button>
-                */}
-                <button
-                  type="button"
-                  onClick={() => setOpenDrawer('dice')}
-                  className="btn-paper-flat inline-flex items-center gap-1-5 px-2-5 py-1-5"
-                >
-                  <Dices className="icon-md" />
-                  <span>Dados</span>
-                </button>
-                <Link
-                  to="/dashboard"
-                  className="header-user-link"
-                  title="Abrir Dashboard do Mestre"
-                  aria-label="Abrir Dashboard do Mestre"
-                >
-                  {user?.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt={user.displayName ? `Foto de ${user.displayName}` : 'Foto do usuário'}
-                      className="header-user-avatar"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <span className="header-user-avatar-fallback" aria-hidden="true">
-                      {(user?.displayName || user?.email || 'M').charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => askConfirm('LOGOUT', logout)}
-                  className="btn-zinc-flat inline-flex items-center gap-1 px-2 py-1-5 font-bold"
-                  title="Sair da conta"
-                >
-                  <LogOut className="icon-md" />
-                </button>
+                <HeaderMenu
+                  user={{
+                    name: user?.displayName || user?.email || 'Mestre',
+                    photoUrl: user?.photoURL,
+                    initial: (user?.displayName || user?.email || 'M').charAt(0).toUpperCase(),
+                    to: '/dashboard',
+                  }}
+                  items={[
+                    {
+                      id: 'dice',
+                      label: 'Rolador de Dados',
+                      icon: <Dices className="icon-md" />,
+                      onClick: () => setOpenDrawer('dice'),
+                    },
+                    {
+                      id: 'pin',
+                      label: 'Regras Fixadas',
+                      icon: <Pin className="icon-md" />,
+                      badge: String(pinnedIds.length),
+                      onClick: () => setOpenDrawer('pin'),
+                    },
+                    {
+                      id: 'dashboard',
+                      label: 'Dashboard do Mestre',
+                      icon: <LayoutDashboard className="icon-md" />,
+                      to: '/dashboard',
+                    },
+                    {
+                      id: 'logout',
+                      label: 'Sair da conta',
+                      icon: <LogOut className="icon-md" />,
+                      tone: 'danger',
+                      onClick: () => askConfirm('LOGOUT', logout),
+                    },
+                  ]}
+                />
               </div>
             </div>
 
             {/* Global Search Bar */}
-            <div className="search-box">
+            <div className={`search-box ${searchOpen || searchQuery ? '' : 'search-box--collapsed'}`}>
               <Search className="icon-md pointer-events-none absolute left-3 top-half translate-y-center text-ink-700" />
               <input
                 ref={searchInputRef}
@@ -574,8 +584,9 @@ export function ShieldPage() {
           </div>
 
           {/* Navigation Tabs */}
+          <div className="tabs-fade mt-3">
           <nav
-            className="scrollbar-thin mt-3 flex items-center gap-1-5 overflow-x-auto pb-0-5"
+            className="scrollbar-thin flex items-center gap-1-5 overflow-x-auto pb-0-5"
             aria-label="Painéis do escudo"
           >
             <button
@@ -635,6 +646,7 @@ export function ShieldPage() {
               <span>Rastreador</span>
             </button>
           </nav>
+          </div>
         </div>
       </header>
 

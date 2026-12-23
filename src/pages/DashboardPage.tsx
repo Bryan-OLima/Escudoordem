@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Download, LogOut, Shield, Trash2 } from 'lucide-react';
+import { HeaderMenu } from '../components/HeaderMenu';
 import { useAuth } from '../contexts/AuthContext';
 import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
@@ -82,30 +83,33 @@ export function DashboardPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h1 className="site-title">Terminal da Ordem</h1>
-                    <span className="version-badge">v1.3</span>
+                    <span className="version-badge header-version">v1.3</span>
                   </div>
-                  <p className="truncate text-11 text-zinc-400">
+                  <p className="header-tagline truncate text-11 text-zinc-400">
                     Escudo do Mestre • Dashboard e gestão da mesa
                   </p>
                 </div>
               </Link>
 
               <div className="header-actions-mobile">
-                <Link
-                  to="/"
-                  className="btn-paper-flat inline-flex items-center gap-1-5 px-2-5 py-1-5"
-                >
-                  <ArrowLeft className="icon-sm" />
-                  <span>Escudo</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => askConfirm('LOGOUT', logout)}
-                  className="btn-zinc-flat inline-flex items-center gap-1 px-2 py-1-5 font-bold"
-                  title="Sair da conta"
-                >
-                  <LogOut className="icon-md" />
-                </button>
+                <HeaderMenu
+                  user={{ name: displayName, photoUrl: user?.photoURL, initial }}
+                  items={[
+                    {
+                      id: 'shield',
+                      label: 'Voltar ao Escudo',
+                      icon: <ArrowLeft className="icon-md" />,
+                      to: '/',
+                    },
+                    {
+                      id: 'logout',
+                      label: 'Sair da conta',
+                      icon: <LogOut className="icon-md" />,
+                      tone: 'danger',
+                      onClick: () => askConfirm('LOGOUT', logout),
+                    },
+                  ]}
+                />
               </div>
             </div>
 
