@@ -3,7 +3,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { PublicOnlyRoute } from './routes/PublicOnlyRoute';
 import { LoginPage } from './pages/LoginPage';
-import { ShieldPage } from './pages/ShieldPage';
+import { ShieldPage } from './pages/shield/ShieldPage';
 import { DashboardPage } from './pages/DashboardPage';
 
 export default function App() {

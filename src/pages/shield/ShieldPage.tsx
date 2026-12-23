@@ -1,33 +1,33 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { UnofficialNotice } from '../components/UnofficialNotice';
-import { useAuth } from '../contexts/AuthContext';
-import { useMesa } from '../contexts/MesaContext';
-import { useConfirmDialog } from '../hooks/useConfirmDialog';
-import { ToastView, useToast } from '../contexts/ToastContext';
-import { usePins } from '../hooks/usePins';
-import { ShieldHeader } from './shield/ShieldHeader';
-import type { SkillAttrFilter, TabId, WeaponFilter } from './shield/types';
-import { AcoesTab } from './shield/tabs/AcoesTab';
-import { CondicoesTab } from './shield/tabs/CondicoesTab';
-import { EquipamentosTab } from './shield/tabs/EquipamentosTab';
-import { PericiasTab } from './shield/tabs/PericiasTab';
-import { SanidadeTab } from './shield/tabs/SanidadeTab';
-import { OverviewTab } from './shield/tabs/OverviewTab';
-import { SearchResults } from './shield/SearchResults';
-import { useGlobalSearch } from './shield/hooks/useGlobalSearch';
-import { RastreadorTab } from './shield/tabs/RastreadorTab';
-import { useTracker } from './shield/hooks/useTracker';
-import { useDiceRoller } from './shield/hooks/useDiceRoller';
-import { DiceDrawer } from '../components/DiceDrawer';
-import { PinnedDrawer } from '../components/PinnedDrawer';
-import { SyncModal } from '../components/SyncModal';
+import { UnofficialNotice } from '../../components/UnofficialNotice';
+import { useAuth } from '../../contexts/AuthContext';
+import { useMesa } from '../../contexts/MesaContext';
+import { useConfirmDialog } from '../../hooks/useConfirmDialog';
+import { ToastView, useToast } from '../../contexts/ToastContext';
+import { usePins } from '../../hooks/usePins';
+import { ShieldHeader } from './ShieldHeader';
+import type { SkillAttrFilter, TabId, WeaponFilter } from './types';
+import { AcoesTab } from './tabs/AcoesTab';
+import { CondicoesTab } from './tabs/CondicoesTab';
+import { EquipamentosTab } from './tabs/EquipamentosTab';
+import { PericiasTab } from './tabs/PericiasTab';
+import { SanidadeTab } from './tabs/SanidadeTab';
+import { OverviewTab } from './tabs/OverviewTab';
+import { SearchResults } from './SearchResults';
+import { useGlobalSearch } from './hooks/useGlobalSearch';
+import { RastreadorTab } from './tabs/RastreadorTab';
+import { useTracker } from './hooks/useTracker';
+import { useDiceRoller } from './hooks/useDiceRoller';
+import { DiceDrawer } from '../../components/DiceDrawer';
+import { PinnedDrawer } from '../../components/PinnedDrawer';
+import { SyncModal } from '../../components/SyncModal';
 import {
   CONDITIONS,
   SKILLS,
   WEAPONS,
   type Combatant,
   type MesaPayload,
-} from '../data/shieldData';
+} from '../../data/shieldData';
 
 export function ShieldPage() {
   const { logout } = useAuth();
