@@ -20,4 +20,5 @@ Diretrizes operacionais, visuais e de código que guiam todas as alterações. E
 
 ## Novas Regras (Espaço para Alimentação Contínua)
 - **Diálogos:** todo diálogo novo deve ser construído sobre `src/components/Dialog.tsx`; confirmações usam `ConfirmDialog` (`variant="danger"` para ações destrutivas). O `SyncModal` legado permanece como está.
+- **Dados e LGPD:** só gravar no Firestore o que o usuário digita e que seja necessário para o app funcionar. Não copiar nome, e-mail ou foto para o banco, não registrar IP ou identificadores extras e manter limites de tamanho nos campos. Todo campo novo precisa ser adicionado também ao `sanitizeMesa` (`mesaRepository.ts`) e ao `firestore.rules`. Dados novos devem poder ser exportados e excluídos pelo usuário.
 - _Adicionar novas regras de negócio, UX ou código abaixo conforme forem definidas._

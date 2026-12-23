@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Cada usuário só acessa o próprio documento de mesa (mesas/{uid}).
+// Os limites abaixo devem ficar iguais a MESA_LIMITS em src/firebase/mesaRepository.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validMesa(d) {
+      return d.keys().hasOnly(['notes', 'combatants', 'pinnedIds', 'rollHistory', 'updatedAt'])
+        && (!('notes' in d) || (d.notes is string && d.notes.size() <= 20000))
+        && (!('combatants' in d) || (d.combatants is list && d.combatants.size() <= 50))
+        && (!('pinnedIds' in d) || (d.pinnedIds is list && d.pinnedIds.size() <= 200))
+        && (!('rollHistory' in d) || (d.rollHistory is list && d.rollHistory.size() <= 15))
+        && d.updatedAt == request.time;
+    }
+
+    match /mesas/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validMesa(request.resource.data);
+    }
+
+    // Tudo o mais é negado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

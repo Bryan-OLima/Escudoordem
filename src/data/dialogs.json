@@ -26,5 +26,12 @@
     "confirmLabel": "Limpar",
     "cancelLabel": "Cancelar",
     "variant": "danger"
+  },
+  "DELETE_ALL_DATA": {
+    "title": "Excluir meus dados",
+    "message": "Anotações, combatentes, regras fixadas e histórico de rolagens serão apagados da sua conta de forma definitiva. Exporte um backup antes, se quiser guardar uma cópia.",
+    "confirmLabel": "Excluir tudo",
+    "cancelLabel": "Cancelar",
+    "variant": "danger"
   }
 }

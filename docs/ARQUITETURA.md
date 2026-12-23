@@ -38,12 +38,25 @@ Registro das principais escolhas técnicas do projeto e seus motivos.
   8. `dashboard.css`
 - **Motivo:** Preservar 100% da identidade editorial do livro de regras de Ordem Paranormal RPG v1.3 e manter estilos previsíveis e fáceis de evoluir.
 
-## ADR-05 — Persistência Local e Preparação para Evolução
-- **Status:** Aceita (provisória para dados de mesa)
-- **Decisão:** Manter dados rápidos de sessão (combatentes, regras fixadas, histórico de rolagens e anotações) em `localStorage` sob o prefixo `op_v13_*`.
+## ADR-05 — Persistência no Cloud Firestore e Minimização de Dados (LGPD)
+- **Status:** Aceita
+- **Decisão:** Os dados da mesa (anotações, combatentes, regras fixadas e últimas rolagens) ficam em **um único documento por usuário**: `mesas/{uid}`. Substitui o antigo `localStorage` (`op_v13_*`).
+- **Camadas:**
+  - `src/firebase/mesaRepository.ts`: leitura, gravação por campo (merge), exclusão, validação e limites (`MESA_LIMITS`).
+  - `src/contexts/MesaContext.tsx`: estado em memória com gravação adiada (800 ms), nova tentativa após falha (5 s), gravação imediata ao ocultar a aba, trocar de página e antes de sair da conta.
+  - `firestore.rules`: só o dono acessa `mesas/{uid}`; campos e tamanhos validados; todo o resto é negado. As regras precisam ser publicadas no Console do Firebase (ou `firebase deploy --only firestore:rules`).
+- **Minimização (LGPD):**
+  - Nome, e-mail e foto **não** são copiados para o Firestore; ficam só no Firebase Auth.
+  - Turno e rodada do combate não são persistidos (estado efêmero).
+  - Histórico de rolagens limitado às últimas 15; anotações limitadas a 20.000 caracteres.
+  - Cache do Firestore **em memória**: nada do Escudo fica gravado no dispositivo após fechar a aba.
+  - O usuário pode exportar um backup e **excluir todos os dados** no Dashboard ("Privacidade e dados").
+- **Migração:** no primeiro acesso, se não houver documento na nuvem e existirem chaves `op_v13_*` no navegador, elas são enviadas uma única vez e só então apagadas localmente. Se o documento já existir na nuvem, ele prevalece e as chaves locais antigas são removidas.
+- **Limitações conhecidas:** sem sincronização em tempo real entre dispositivos (vale a última gravação) e sem uso offline ao abrir o app sem conexão.
 - **Itens preparados:**
   - `src/data/errors.json` criado vazio para normalização futura de mensagens de erro.
-  - Botão de **Sync** comentado no cabeçalho com `SyncModal` preservado para eventual reativação ou substituição por persistência em nuvem.
+  - Botão de **Sync** comentado no cabeçalho com `SyncModal` preservado para eventual reativação.
+- **Fora do Firestore:** apenas a confirmação do aviso de projeto não oficial (`op_v13_disclaimer_ack`) continua no `localStorage`, por não ser dado pessoal.
 
 ## ADR-06 — Versionamento e Deploy (GitHub + Netlify)
 - **Status:** Aceita

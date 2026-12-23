@@ -20,6 +20,8 @@ import {
 import { Link } from 'react-router-dom';
 import { UnofficialNotice } from '../components/UnofficialNotice';
 import { useAuth } from '../contexts/AuthContext';
+import { useMesa } from '../contexts/MesaContext';
+import { MESA_LIMITS } from '../firebase/mesaRepository';
 import logoUrl from '../assets/images/terminal_da_ordem_logo.webp';
 import { useConfirmDialog } from '../hooks/useConfirmDialog';
 import { HeaderMenu } from '../components/HeaderMenu';
@@ -32,7 +34,6 @@ import {
   ARMOR_MODS,
   ARMOR_TABLE,
   CONDITIONS,
-  DEFAULT_COMBATANTS,
   EQUIP_RULES,
   INSANITY_TABLE,
   INSPIRATION_TABLE,
@@ -66,23 +67,6 @@ const SEARCH_CATEGORIES: { key: string; label: string }[] = [
   { key: 'Interlúdio', label: 'Interlúdio' },
 ];
 
-function safeGet<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function safeSet<T>(key: string, value: T): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // ignore quota errors
-  }
-}
-
 function rollDie(sides: number): number {
   return Math.floor(Math.random() * sides) + 1;
 }
@@ -115,14 +99,25 @@ export function ShieldPage() {
   const [skillAttr, setSkillAttr] = useState<SkillAttrFilter>('ALL');
   const [trainedOnly, setTrainedOnly] = useState(false);
 
-  const [pinnedIds, setPinnedIds] = useState<string[]>(() => safeGet('op_v13_pins', []));
-  const [combatants, setCombatants] = useState<Combatant[]>(() =>
-    safeGet('op_v13_combatants', DEFAULT_COMBATANTS),
-  );
+  const {
+    notes: gmNotes,
+    setNotes,
+    combatants,
+    updateCombatants,
+    pinnedIds,
+    updatePinned,
+    rollHistory,
+    updateRolls,
+    applyData,
+    flush,
+    saveState,
+  } = useMesa();
+  const logoutAndSave = async () => {
+    await flush();
+    await logout();
+  };
   const [turnIndex, setTurnIndex] = useState(0);
   const [round, setRound] = useState(1);
-  const [rollHistory, setRollHistory] = useState<RollRecord[]>(() => safeGet('op_v13_rolls', []));
-  const [gmNotes, setGmNotes] = useState<string>(() => safeGet('op_v13_notes', ''));
   const [notesSavedVisible, setNotesSavedVisible] = useState(false);
 
   const [lastRoll, setLastRoll] = useState<RollRecord | null>(null);
@@ -184,13 +179,9 @@ export function ShieldPage() {
   };
 
   const togglePin = (id: string) => {
-    setPinnedIds((prev) => {
-      const exists = prev.includes(id);
-      const next = exists ? prev.filter((x) => x !== id) : [...prev, id];
-      safeSet('op_v13_pins', next);
-      showToast(exists ? 'Removido dos fixados' : 'Regra fixada');
-      return next;
-    });
+    const exists = pinnedIds.includes(id);
+    updatePinned((prev) => (exists ? prev.filter((x) => x !== id) : [...prev, id]));
+    showToast(exists ? 'Removido dos fixados' : 'Regra fixada');
   };
 
   const renderPinButton = (id: string) => {
@@ -212,11 +203,7 @@ export function ShieldPage() {
     const entry: RollRecord = { label, total, detail };
     setLastRoll(entry);
     setRollPulseKey((k) => k + 1);
-    setRollHistory((prev) => {
-      const next = [entry, ...prev].slice(0, 15);
-      safeSet('op_v13_rolls', next);
-      return next;
-    });
+    updateRolls((prev) => [entry, ...prev]);
   };
 
   const handleRollSkill = (attrRaw: number, bonusRaw: number) => {
@@ -248,19 +235,10 @@ export function ShieldPage() {
   };
 
   const handleNotesChange = (value: string) => {
-    setGmNotes(value);
-    safeSet('op_v13_notes', value);
+    setNotes(value);
     setNotesSavedVisible(true);
     if (notesTimerRef.current) window.clearTimeout(notesTimerRef.current);
     notesTimerRef.current = window.setTimeout(() => setNotesSavedVisible(false), 1100);
-  };
-
-  const updateCombatants = (updater: (prev: Combatant[]) => Combatant[]) => {
-    setCombatants((prev) => {
-      const next = updater(prev);
-      safeSet('op_v13_combatants', next);
-      return next;
-    });
   };
 
   const handleAddCombatant = (e: FormEvent) => {
@@ -367,24 +345,9 @@ export function ShieldPage() {
 
   const applyPayload = (data: MesaPayload) => {
     if (!data || typeof data !== 'object') return;
-    if (typeof data.notes === 'string') {
-      setGmNotes(data.notes);
-      safeSet('op_v13_notes', data.notes);
-    }
-    if (Array.isArray(data.combatants)) {
-      setCombatants(data.combatants);
-      safeSet('op_v13_combatants', data.combatants);
-    }
+    applyData(data);
     if (typeof data.turnIndex === 'number') setTurnIndex(data.turnIndex);
     if (typeof data.round === 'number') setRound(Math.max(1, data.round));
-    if (Array.isArray(data.pinnedIds)) {
-      setPinnedIds(data.pinnedIds);
-      safeSet('op_v13_pins', data.pinnedIds);
-    }
-    if (Array.isArray(data.rollHistory)) {
-      setRollHistory(data.rollHistory);
-      safeSet('op_v13_rolls', data.rollHistory);
-    }
   };
 
   const searchMatches = useMemo(() => {
@@ -485,7 +448,7 @@ export function ShieldPage() {
                       label: 'Sair da conta',
                       icon: <LogOut className="icon-md" />,
                       tone: 'danger',
-                      onClick: () => askConfirm('LOGOUT', logout),
+                      onClick: () => askConfirm('LOGOUT', logoutAndSave),
                     },
                   ]}
                 />
@@ -573,7 +536,7 @@ export function ShieldPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => askConfirm('LOGOUT', logout)}
+                  onClick={() => askConfirm('LOGOUT', logoutAndSave)}
                   className="btn-zinc inline-flex items-center gap-1 px-2-5 py-1-5 font-semibold transition"
                   title="Sair da conta Google"
                 >
@@ -978,9 +941,16 @@ export function ShieldPage() {
                 onChange={(e) => handleNotesChange(e.target.value)}
                 placeholder="Anote nomes de NPCs, pistas, DTs improvisadas..."
                 className="notes-input"
+                maxLength={MESA_LIMITS.notesMax}
               />
               <div className="mt-1-5 flex items-center justify-between text-10 text-ink-600">
-                <span>Salvo automaticamente no navegador</span>
+                <span>
+                  {saveState === 'saving'
+                    ? 'Salvando na sua conta...'
+                    : saveState === 'error'
+                      ? 'Não foi possível salvar. Tentaremos de novo.'
+                      : 'Salvo automaticamente na sua conta'}
+                </span>
                 <button
                   type="button"
                   onClick={() => {
@@ -1916,8 +1886,7 @@ export function ShieldPage() {
         onClearHistory={() => {
           if (rollHistory.length === 0) return;
           askConfirm('CLEAR_ROLL_HISTORY', () => {
-            setRollHistory([]);
-            safeSet('op_v13_rolls', []);
+            updateRolls(() => []);
           });
         }}
       />

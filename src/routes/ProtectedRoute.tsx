@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { DisclaimerDialog } from '../components/DisclaimerDialog';
+import { MesaProvider } from '../contexts/MesaContext';
 import { useAuth } from '../contexts/AuthContext';
 
 export function ProtectedRoute() {
@@ -23,9 +24,9 @@ export function ProtectedRoute() {
   }
 
   return (
-    <>
+    <MesaProvider uid={user.uid}>
       <Outlet />
       <DisclaimerDialog />
-    </>
+    </MesaProvider>
   );
 }

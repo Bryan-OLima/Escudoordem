@@ -25,7 +25,8 @@ Este documento reúne o contexto vivo do projeto para manter continuidade entre 
    - Marca **Terminal da Ordem** aplicada com logo, favicons e títulos atualizados.
    - Fundo de mapa nas páginas do Escudo e do Dashboard (imagem em WebP).
    - `Dialog` e `ConfirmDialog` genéricos, com textos centralizados em `src/data/dialogs.json`.
-8. **Pendências conhecidas:** o Firestore será adicionado em breve. O `.env` existe, mas o código ainda usa as chaves fixas em `src/firebase/config.ts` (uso futuro, para tirar as chaves do repositório).
+8. **Firestore (dez/2026):** os dados da mesa agora vivem em `mesas/{uid}` no Cloud Firestore, com regras em `firestore.rules`, migração única do `localStorage` e botão de exclusão no Dashboard. Atenção à LGPD: ver ADR-05.
+9. **Pendências conhecidas:** o `.env` existe, mas o código ainda usa as chaves fixas em `src/firebase/config.ts` (uso futuro, para tirar as chaves do repositório).
 
 ## Documentos Relacionados
 - [Roadmap do Produto](./ROADMAP.md)

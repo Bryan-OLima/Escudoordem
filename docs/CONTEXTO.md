@@ -14,7 +14,7 @@ Aplicação web de **Escudo do Mestre digital** (marca **Terminal da Ordem**) pa
 - **Ferramentas globais:** busca global (`Ctrl+K` ou `/`), Regras Fixadas (gaveta), Rolador de Dados (gaveta, com histórico).
 - **Dashboard do Mestre (`/dashboard`)**, acessado pela foto/nome do mestre.
 - **Diálogos genéricos:** `Dialog` e `ConfirmDialog` (textos em `src/data/dialogs.json`).
-- **Persistência atual:** `localStorage` (`op_v13_*`). O Firestore será adicionado em breve.
+- **Persistência:** Cloud Firestore, documento `mesas/{uid}` (anotações, combatentes, fixados, últimas rolagens), com regras em `firestore.rules`. Detalhes e cuidados de LGPD no ADR-05.
 
 ---
 
@@ -56,7 +56,6 @@ mesa/
 ---
 
 ## 5. Próximos Passos
-1. Integrar **Cloud Firestore** (substituir/complementar o `localStorage`: anotações, fixados, combatentes, histórico de rolagens).
-2. Telas de loading, despedida (logout) e Settings.
-3. Tela de fichas e tela de mesa com mapa.
-4. Mover as chaves para `.env` e usá-las via `import.meta.env`.
+1. Telas de loading, despedida (logout) e Settings.
+2. Tela de fichas e tela de mesa com mapa.
+3. Mover as chaves para `.env` e usá-las via `import.meta.env`.

@@ -2,6 +2,7 @@
 // MVP: as chaves ficam públicas no front-end. Depois serão movidas para um backend simples.
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 
 const firebaseConfig = {
@@ -31,3 +32,6 @@ if (typeof window !== 'undefined') {
       analytics = null;
     });
 }
+
+// Firestore com cache em memória (padrão): nada do Escudo fica gravado no dispositivo após fechar a aba.
+export const db = getFirestore(app);
